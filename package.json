@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "prototype:switcher": "echo 'Open http://localhost:4173/?variant=E' && python3 -m http.server 4173 --directory prototypes/switcher"
+  },
   "devDependencies": {
     "@joecwallace/factory": "^0.2.1"
   }

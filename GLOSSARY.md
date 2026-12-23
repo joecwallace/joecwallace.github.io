@@ -1,0 +1,13 @@
+# joecwallace.com
+
+Joe Wallace's personal site: who he is, what he does, and what he writes.
+
+## Language
+
+**Post**:
+A piece of writing by Joe, published on the site. It may include a video or images.
+_Avoid_: Article, story, work story, blog entry
+
+**Featured Post**:
+A **Post** that the home page points to as evidence of what Joe does.
+_Avoid_: Work, piece of work, project, case study

@@ -1,0 +1,132 @@
+{
+  "port": 4800,
+  "columns": [
+    {
+      "id": "backlog",
+      "name": "Backlog"
+    },
+    {
+      "id": "idea",
+      "name": "Big Idea",
+      "skill": "wayfinder",
+      "agent": "claude",
+      "additionalContext": "If {ticket} is labelled `wayfinder:map` and its body has no `## Destination` section, it is a Big Idea that has not been charted yet. Chart it, and chart the map onto {ticket} itself rather than a new issue:\n\n- Name the Destination first, as charting always does.\n- At \"Create the map\", rewrite {ticket}'s body into the map body, and make the tickets sub-issues of {ticket}. Create no other `wayfinder:map` issue, and keep {ticket}'s title.\n- Under Notes, put the idea as filed, word for word, in a blockquote.\n- Keep the `<!-- factory order: … -->` line as the body's last line.\n- If charting finds no fog, leave {ticket} as it is. Tell me it doesn't need a map, and that I should move it to Backlog and give it the Type its work needs.",
+      "model": "opus",
+      "effort": "high"
+    },
+    {
+      "id": "refine",
+      "name": "Refine",
+      "skill": "grill-with-docs",
+      "agent": "claude",
+      "model": "opus",
+      "effort": "high"
+    },
+    {
+      "id": "doing",
+      "name": "Implement",
+      "skill": "implement",
+      "agent": "claude",
+      "model": "sonnet",
+      "effort": "medium"
+    },
+    {
+      "id": "spec",
+      "name": "Implement spec",
+      "skill": "implement-spec",
+      "agent": "claude",
+      "additionalContext": "As implementer sub-agents work each sub-issue ticket, apply the label `column:doing` to the sub-issue ticket in the Tracker. Once the worktree branch for the sub-issue ticket is merged into the spec's integration branch, apply the `column:done` label to the sub-issue ticket and continue with closing the sub-issue ticket in the Tracker as normal.",
+      "model": "sonnet",
+      "effort": "medium"
+    },
+    {
+      "id": "review",
+      "name": "Retro",
+      "skill": "retro",
+      "agent": "claude",
+      "model": "opus",
+      "effort": "high"
+    },
+    {
+      "id": "done",
+      "name": "Done"
+    }
+  ],
+  "paths": [
+    {
+      "name": "Big Idea",
+      "columns": [
+        "idea",
+        "review"
+      ],
+      "optional": [
+        "review"
+      ],
+      "types": [
+        {
+          "name": "Big Idea",
+          "label": "wayfinder:map"
+        },
+        {
+          "name": "Grilling",
+          "label": "wayfinder:grilling"
+        },
+        {
+          "name": "Research",
+          "label": "wayfinder:research"
+        },
+        {
+          "name": "Prototype",
+          "label": "wayfinder:prototype"
+        },
+        {
+          "name": "Task",
+          "label": "wayfinder:task"
+        }
+      ]
+    },
+    {
+      "name": "Spec",
+      "columns": [
+        "refine",
+        "spec",
+        "review"
+      ],
+      "optional": [
+        "review"
+      ],
+      "types": [
+        {
+          "name": "Spec",
+          "label": "spec"
+        }
+      ]
+    },
+    {
+      "name": "Implement",
+      "columns": [
+        "refine",
+        "doing",
+        "review"
+      ],
+      "optional": [
+        "refine",
+        "review"
+      ],
+      "types": [
+        {
+          "name": "Feature",
+          "label": "enhancement",
+          "default": true
+        },
+        {
+          "name": "Bug",
+          "label": "bug"
+        }
+      ]
+    }
+  ],
+  "tickets": {
+    "github": {}
+  }
+}

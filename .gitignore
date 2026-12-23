@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Factory run worktrees and records
+.factory/worktrees/
+.factory/runs/
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# macOS
+.DS_Store

@@ -1,0 +1,249 @@
+<!doctype html>
+<!-- PROTOTYPE, throwaway. Question: what is on the home page, in what order, and how does writing step back when it is stale or empty?
+     Four layouts via ?variant=A..D, and E, the answer: C with B's always-visible Contact. Bar at the bottom also sets the newest post's age, when "stale" starts, and the view.
+     All prose is placeholder on purpose: Joe writes the words. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>PROTOTYPE: home page</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=Familjen+Grotesk:wght@400..700&family=Literata:opsz,wght@7..72,400..700&family=Schibsted+Grotesk:wght@400..800&display=swap">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 var(--f),system-ui,sans-serif;padding-bottom:var(--barh,0)}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h1,h2,h3{text-wrap:balance;line-height:1.15}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+time,.dim{color:var(--dim)}
+nav,.links{display:flex;flex-wrap:wrap;gap:4px 22px}
+nav a,.links a{display:inline-block;padding:8px 0}
+
+/* stand-in for the switcher decided in #4: light/auto/dark work, the edges are only drawn */
+.sw{display:flex;justify-content:flex-end;padding:12px 20px 0}
+.sw>div{display:flex;position:relative;margin-right:14px;background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:3px}
+.sw>div::before{content:'';position:absolute;z-index:-1;inset:3px -9px 3px 50%;border-radius:20px;background:#d7282f;box-shadow:-4px 0 0 #0a7a7a}
+.sw label{position:relative}.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.sw span{display:block;padding:5px 12px;border-radius:18px;font:500 14px/1.5 system-ui}
+.sw :checked+span{background:var(--ink);color:var(--bg)}.sw :focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.sw>div{isolation:isolate}.sw>div::after{content:'';position:absolute;z-index:-1;inset:0;border-radius:22px;background:var(--bg)}
+
+/* video stand-in */
+.vid{display:grid;place-content:center;justify-items:center;gap:10px;position:relative;width:100%;aspect-ratio:16/9;padding:0;border:0;background:var(--still);color:var(--onstill);font-size:15px;overflow:hidden}
+.vid i{width:64px;height:64px;border-radius:50%;background:var(--onstill);position:relative}
+.vid i::after{content:'';position:absolute;left:25px;top:19px;border:solid transparent;border-width:13px 0 13px 20px;border-left-color:var(--still)}
+.vid[aria-pressed=true] i::after{left:20px;top:20px;width:24px;height:24px;border:solid var(--still);border-width:0 8px}
+.vid:hover i{scale:1.06}
+
+/* ---------- A: Letter. One narrow column, words first, video only as a thumbnail ---------- */
+[data-v=A]{--f:Literata;--bg:light-dark(#f3f7f8,#10191d);--ink:light-dark(#16242b,#dfeaee);--dim:light-dark(#4b626c,#9db3bc);--line:light-dark(#c3d1d6,#33464e);--acc:light-dark(#0a6484,#6fc7e6);--still:light-dark(#20424f,#28505f);--onstill:#e8f4f8}
+[data-v=A] .wrap{max-width:660px;margin:0 auto;padding:clamp(28px,8vh,88px) 24px 72px}
+[data-v=A] .who{font-weight:600}
+[data-v=A] h1{font-size:clamp(32px,5.4vw,46px);font-weight:500;letter-spacing:-.015em;margin:14px 0 20px}
+[data-v=A] .intro p{font-size:20px}
+[data-v=A] .act{margin-top:22px;display:flex;flex-wrap:wrap;gap:4px 24px}[data-v=A] .act a{padding:8px 0}
+[data-v=A] .act a:first-child{font-weight:650;color:var(--acc)}
+[data-v=A] .new{display:block;margin-top:34px;padding:16px 0;border-block:1px solid var(--line);text-decoration:none}
+[data-v=A] .new b{color:var(--acc)}[data-v=A] .new u{text-underline-offset:.18em;text-decoration-thickness:1px}
+[data-v=A] h2{font-size:18px;font-weight:600;margin:60px 0 6px}
+[data-v=A] .feat li{padding:20px 0;display:flex;gap:22px;align-items:flex-start;justify-content:space-between}
+[data-v=A] .feat li+li{border-top:1px solid var(--line)}
+[data-v=A] .feat h3{font-size:23px;font-weight:550;margin-bottom:6px}
+[data-v=A] .vid{width:168px;flex:none}[data-v=A] .vid i{scale:.6}[data-v=A] .vid em{display:none}[data-v=A] .vid{gap:0}
+[data-v=A] .more li{padding:6px 0}
+[data-v=A] footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line)}
+@media(max-width:520px){[data-v=A] .feat li:has(.vid){flex-direction:column}[data-v=A] .vid{width:100%}}
+
+/* ---------- B: Side by side. Who Joe is stays put, posts scroll past ---------- */
+[data-v=B]{--f:"Schibsted Grotesk";--bg:light-dark(#fff,#101412);--ink:light-dark(#14201a,#e4ece7);--dim:light-dark(#53645b,#9fb0a6);--line:light-dark(#d3ddd7,#2e3933);--acc:light-dark(#0c6b3f,#69d79f);--pan:light-dark(#0d4a2e,#12301f);--onpan:#eafbf1;--still:light-dark(#d9eee1,#1d3a2a);--onstill:light-dark(#0d4a2e,#c9f3da)}
+[data-v=B] .pan{background:var(--pan);color:var(--onpan);padding:36px 24px;--acc:#fff}
+[data-v=B] .who{font-weight:700;font-size:20px}
+[data-v=B] h1{font-size:clamp(32px,3.3vw,48px);font-weight:750;letter-spacing:-.025em;margin:18px 0}
+[data-v=B] .cta{display:inline-block;margin:26px 0 16px;padding:13px 26px;border-radius:8px;background:var(--onpan);color:#0d4a2e;font-weight:700;text-decoration:none}[data-v=B] .cta:hover{background:#fff}
+[data-v=B] .stream{padding:36px 24px 72px;max-width:760px}
+[data-v=B] h2{font-size:17px;font-weight:700;margin-bottom:18px}
+[data-v=B] .latest{border-radius:12px;background:light-dark(#e6f5ec,#17291f);padding:24px;margin-bottom:52px}
+[data-v=B] .latest h2{color:var(--acc);margin-bottom:8px}[data-v=B] .latest h3{font-size:28px;font-weight:750;margin-bottom:8px}
+[data-v=B] article{margin-bottom:44px}[data-v=B] article h3{font-size:28px;font-weight:750;letter-spacing:-.015em;margin-bottom:8px}
+[data-v=B] article .vid{border-radius:12px;margin-bottom:18px}
+[data-v=B] .older{border-top:1px solid var(--line);padding-top:26px}[data-v=B] .older li{display:flex;justify-content:space-between;gap:20px;padding:7px 0}
+@media(min-width:900px){[data-v=B] .wrap{display:grid;grid-template-columns:minmax(340px,38%) 1fr}
+ [data-v=B] .pan{position:sticky;top:0;height:calc(100vh - var(--barh,0px));display:flex;flex-direction:column;justify-content:center;padding:48px clamp(32px,4vw,64px)}
+ [data-v=B] .pan .who{margin-bottom:auto}[data-v=B] .pan .links{margin-bottom:auto}[data-v=B] .cta{align-self:flex-start}
+ [data-v=B] .stream{padding:92px clamp(32px,5vw,80px) 80px}[data-v=B] .sw{position:absolute;right:0;top:0;z-index:2}}
+
+/* ---------- C: Front page. The video leads, everything else is arranged around it ---------- */
+:is([data-v=C],[data-v=E]){--f:Archivo;--bg:light-dark(#fff,#131313);--ink:light-dark(#111,#f3f3f3);--dim:light-dark(#585858,#b0b0b0);--line:light-dark(#111,#666);--acc:light-dark(#111,#ffd60a);--hot:#ffd60a;--still:light-dark(#111,#2b2b2b);--onstill:#ffd60a}
+:is([data-v=C],[data-v=E]) .wrap{max-width:1240px;margin:0 auto;padding:12px 24px 64px}
+:is([data-v=C],[data-v=E]) .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 24px;border-bottom:3px solid var(--line);padding:14px 0}
+:is([data-v=C],[data-v=E]) .who{font-weight:850;font-stretch:125%;font-size:22px;text-decoration:none}
+:is([data-v=C],[data-v=E]) .cta{background:var(--hot);color:#111;font-weight:700;padding:8px 18px;text-decoration:none}:is([data-v=C],[data-v=E]) .cta:hover{background:#ffe45c}
+:is([data-v=C],[data-v=E]) nav{align-items:center}
+:is([data-v=C],[data-v=E]) .intro{padding:30px 0 34px;display:grid;gap:14px 48px}
+:is([data-v=C],[data-v=E]) h1{font-size:clamp(36px,5.6vw,74px);font-weight:850;font-stretch:112%;letter-spacing:-.03em;line-height:1}
+:is([data-v=C],[data-v=E]) .intro p{font-size:20px;max-width:52ch}
+:is([data-v=C],[data-v=E]) .lead h3{font-size:clamp(26px,3vw,38px);font-weight:800;margin:16px 0 6px}
+:is([data-v=C],[data-v=E]) .pair{display:grid;gap:28px;margin-top:36px}:is([data-v=C],[data-v=E]) .pair article{border-top:3px solid var(--line);padding-top:14px}:is([data-v=C],[data-v=E]) .pair h3{font-size:25px;font-weight:800;margin-bottom:6px}
+:is([data-v=C],[data-v=E]) .rail{border-top:3px solid var(--line);padding-top:12px;margin-top:36px}:is([data-v=C],[data-v=E]) .rail h2{font-size:20px;font-weight:800;margin-bottom:6px}
+:is([data-v=C],[data-v=E]) .rail li{padding:14px 0}:is([data-v=C],[data-v=E]) .rail li+li{border-top:1px solid var(--dim)}:is([data-v=C],[data-v=E]) .rail a{font-weight:650;font-size:20px;line-height:1.25;display:inline-block}:is([data-v=C],[data-v=E]) .rail time{display:block;font-size:15px}
+:is([data-v=C],[data-v=E]) .rail li:first-child a{background:var(--hot);color:#111;padding:2px 6px;margin-left:-6px}
+:is([data-v=C],[data-v=E]) footer{margin-top:44px;border-top:3px solid var(--line);padding-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 24px}:is([data-v=C],[data-v=E]) footer a{padding:8px 0}
+@media(min-width:860px){:is([data-v=C],[data-v=E]) .intro{grid-template-columns:1.7fr 1fr;align-items:end}:is([data-v=C],[data-v=E]) .pair{grid-template-columns:1fr 1fr}
+ :is([data-v=C],[data-v=E]) .cols.has{display:grid;grid-template-columns:1fr 290px;gap:0 40px}:is([data-v=C],[data-v=E]) .cols.has .rail{margin-top:0}
+ :is([data-v=C],[data-v=E]) .cols:not(.has) .lead{display:grid;grid-template-columns:2fr 1fr;gap:32px;align-items:end}}
+
+/* ---------- E: the answer. C's layout and look, with the header (and so Contact) always on screen, as in B ---------- */
+[data-v=E] .top{position:sticky;top:0;z-index:3;background:var(--bg);flex-wrap:nowrap;gap:22px;height:68px;padding:0}
+[data-v=E] .who{display:flex;align-items:center;line-height:1.05}
+[data-v=E] .mini{flex:none;display:grid;place-content:center;width:0;height:46px;margin-right:0;opacity:0;translate:0 24px;overflow:hidden;background:var(--hot);color:#111;font:normal 13px/1 var(--f);transition:width .25s,margin .25s,opacity .25s,translate .25s}
+[data-v=E] .me .mini{width:46px;margin-right:12px;opacity:1;translate:0}
+[data-v=E] .sw{padding:0;margin-left:auto;position:relative}[data-v=E] .sw>div::before{box-shadow:5px 0 0 #0a7a7a}
+[data-v=E] nav{flex:none;flex-wrap:nowrap}
+.swb{display:none}
+@media(max-width:719px){[data-v=E] .top{gap:12px}[data-v=E] .top nav{gap:12px;font-size:17px}[data-v=E] .top .cta{padding:8px 12px}[data-v=E] .top .who{font-size:17px}
+ [data-v=E] .me .mini{margin-right:0}[data-v=E] .me .who span{display:none}
+ [data-v=E] .swb{display:block;position:relative;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--bg);box-shadow:4px 0 0 #d7282f,8px 0 0 #0a7a7a;margin-right:8px}
+ .swb::before{content:'';position:absolute;inset:11px;border-radius:50%;border:2px solid var(--ink);background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)}
+ .swb[data-mode=light]::before{background:none}.swb[data-mode=dark]::before{background:var(--ink)}
+ [data-v=E] .sw>div{display:none}[data-v=E] .sw.open>div{display:grid;position:absolute;top:52px;right:0;margin:0;width:150px;border-radius:14px;box-shadow:0 8px 28px #0005}
+ [data-v=E] .sw>div::before{display:none}[data-v=E] .sw>div::after{border-radius:14px}[data-v=E] .sw span{padding:11px 14px;border-radius:10px;font-size:16px}}
+@media(max-width:350px){[data-v=E] .wrap{padding-inline:16px}[data-v=E] .top,[data-v=E] .top nav{gap:8px}[data-v=E] .top nav,[data-v=E] .top .who{font-size:15px}[data-v=E] .top .cta{padding:8px 10px}}
+[data-v=E]{scroll-padding-top:80px}
+[data-v=E] .lead.words{border-top:3px solid var(--line)}[data-v=E] .lead.words h3{font-size:clamp(34px,5vw,64px);font-weight:850;letter-spacing:-.025em;line-height:1.02}[data-v=E] .lead.words p{font-size:20px}
+[data-v=E] .pair .vid{margin-bottom:14px}[data-v=E] .pair .vid i{scale:.75}
+[data-v=E] .photo{display:grid;place-content:center;text-align:center;aspect-ratio:1;background:var(--hot);color:#111;font-size:15px}
+@media(max-width:859px){[data-v=E] .photo{float:right;width:116px;margin:6px 0 8px 16px}[data-v=E] .bio{display:flow-root}}
+@media(min-width:860px){[data-v=E] .intro{grid-template-columns:1fr 290px;grid-template-rows:1fr auto;gap:18px 40px}[data-v=E] .bio{display:contents}[data-v=E] .photo{grid-area:1/2/3/3;align-self:end}[data-v=E] h1{align-self:end}[data-v=E] .intro p{grid-area:2/1}}
+@media(min-width:860px){[data-v=E] .cols.has{grid-template-areas:"lead rail" "pair rail";grid-template-rows:auto 1fr}[data-v=E] .lead{grid-area:lead}[data-v=E] .rail{grid-area:rail}[data-v=E] .pair{grid-area:pair}
+ [data-v=E] .cols:not(.has) .lead.words{display:block}}
+
+/* ---------- D: One list. No writing section at all: every post is a line in the same list ---------- */
+[data-v=D]{--f:"Familjen Grotesk";--bg:light-dark(#fff,#0b0f2b);--ink:light-dark(#1d2bd3,#c5ccff);--dim:light-dark(#4d58c9,#959fe0);--line:light-dark(#1d2bd3,#4d58c9);--acc:light-dark(#1d2bd3,#fff);--still:light-dark(#1d2bd3,#2a36b8);--onstill:#fff}
+[data-v=D] .wrap{padding:20px clamp(20px,4vw,56px) 0}
+[data-v=D] .intro{padding:clamp(20px,6vh,64px) 0 clamp(40px,9vh,96px)}
+[data-v=D] h1{font-size:clamp(42px,9vw,136px);font-weight:600;letter-spacing:-.045em;line-height:.95;margin:10px 0 26px}
+[data-v=D] .who{font-size:22px;font-weight:600}[data-v=D] .intro p{font-size:22px;line-height:1.4;max-width:46ch}
+[data-v=D] h2{font-size:20px;padding-bottom:10px}
+[data-v=D] .rows>li{border-top:1px solid var(--line);padding:18px 0;display:grid;gap:4px 32px}
+[data-v=D] .rows h3{font-size:clamp(27px,3.8vw,50px);font-weight:600;letter-spacing:-.025em;line-height:1.05}
+[data-v=D] .rows h3 a{text-decoration:none}[data-v=D] .rows h3 a:hover{text-decoration:underline;text-decoration-thickness:3px}
+[data-v=D] .tag{display:inline-block;background:var(--ink);color:var(--bg);font-size:16px;letter-spacing:0;font-weight:600;line-height:1;padding:6px 10px;border-radius:20px;vertical-align:middle;margin-left:12px}
+[data-v=D] .watch{justify-self:start;margin-top:8px;background:none;border:1px solid var(--line);border-radius:30px;padding:9px 18px}[data-v=D] .watch:hover{background:var(--ink);color:var(--bg)}
+[data-v=D] .vid{max-width:980px;margin-top:14px;grid-column:1/-1}
+[data-v=D] .rows .small{padding:10px 0;display:flex;justify-content:space-between;gap:24px}[data-v=D] .rows .small h3{font-size:21px;letter-spacing:0;line-height:1.3}
+[data-v=D] .big{display:block;margin:64px calc(-1*clamp(20px,4vw,56px)) 0;padding:34px clamp(20px,4vw,56px);background:light-dark(#1d2bd3,#c5ccff);color:light-dark(#fff,#0b0f2b);font-size:clamp(44px,9vw,120px);font-weight:600;letter-spacing:-.04em;line-height:1;text-decoration:none}[data-v=D] .big:hover{text-decoration:underline;text-decoration-thickness:4px}
+[data-v=D] footer{padding:14px 0 24px}
+@media(min-width:800px){[data-v=D] .rows>li:not(.small){grid-template-columns:1.6fr 1fr}[data-v=D] .rows>li>p{align-self:center}}
+
+/* ---------- prototype bar and frames, not part of any design ---------- */
+#bar{position:fixed;left:50%;bottom:10px;translate:-50%;z-index:9;width:max-content;max-width:calc(100% - 16px);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;background:#000;color:#fff;border:2px solid #fff;border-radius:14px;padding:7px 12px;font:14px/1.4 system-ui;box-shadow:0 4px 20px #0007;color-scheme:dark}
+#bar button{background:#333;color:#fff;border:0;border-radius:8px;width:36px;height:34px;font-size:18px}
+#bar select{font:inherit;background:#333;color:#fff;border:0;border-radius:8px;padding:7px;max-width:100%}
+#bar b{min-width:118px;text-align:center}#bar output{flex-basis:100%;text-align:center;font-size:13px;color:#cfcfcf}#bar :focus-visible{outline-color:#fff}
+#frames{display:flex;justify-content:safe center;gap:22px;overflow-x:auto;min-height:100vh;padding:14px 20px var(--barh);background:#77797d;color:#fff;font:600 15px system-ui}
+#frames figure{margin:0;flex:none}#frames figcaption{padding-bottom:8px;text-align:center}
+#frames iframe{display:block;width:390px;height:calc(100vh - var(--barh) - 62px);min-height:420px;border:0;border-radius:18px;background:#fff}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="bar"><button data-d="-1" aria-label="Previous layout">‹</button><b></b><button data-d="1" aria-label="Next layout">›</button>
+  <select id="age" aria-label="Newest post that isn’t featured"><option value="3">Newest post: 3 days ago</option><option value="45">Newest post: 6 weeks ago</option><option value="120">Newest post: 4 months ago</option><option value="240">Newest post: 8 months ago</option><option value="730">Newest post: 2 years ago</option><option value="none">Only the featured posts exist</option></select>
+  <select id="after" aria-label="When writing counts as stale"><option value="30">Stale after 1 month</option><option value="91">Stale after 3 months</option><option value="182">Stale after 6 months</option><option value="365">Stale after 1 year</option></select>
+  <select id="feat" aria-label="Featured list (E only)"><option value="demo,decision,team">Featured: video leads</option><option value="decision,demo,team">Featured: written post leads</option><option value="retro,demo,decision">Featured: newest post swapped in</option><option value="demo,decision">Featured: only two</option><option value="demo,decision,team,retro">Featured: four</option></select>
+  <select id="view" aria-label="View"><option value="full">This window</option><option value="phone">Phone</option><option value="three">Phone: fresh, stale, empty</option></select>
+  <output></output></div>
+<script>{
+const $=s=>document.querySelector(s),root=document.documentElement,q=new URLSearchParams(location.search)
+const NAMES={E:'C + fixed Contact',A:'Letter',B:'Side by side',C:'Front page',D:'One list'}
+const S={variant:NAMES[q.get('variant')]?q.get('variant'):'E',age:q.get('age')||'3',after:q.get('after')||'91',view:q.get('view')||'full',feat:q.get('feat')||'demo,decision,team',mode:q.get('mode')||'auto'}
+const bare=q.has('bare')
+for(const id of['age','after','feat','view']){$('#'+id).value=S[id];if(!$('#'+id).value){$('#'+id).selectedIndex=0;S[id]=$('#'+id).value}}
+
+// ----- placeholder content. Post names are the short names already public on the tickets.
+const H='Headline goes here, in Joe’s words'
+const P='Placeholder for the introduction. It runs to about two sentences, so there is a realistic amount to read before anything else on the page.'
+const sum=n=>`Placeholder summary, one or two lines long, for the ${n} post.`
+const DEC=['A high-stakes decision',sum('first')],TEAM=['Team camaraderie and communication',sum('second')],DEMO=['Demo',sum('video')]
+const link=t=>`<a href="#">${t}</a>`
+const elsewhere=['Elsewhere one','Elsewhere two','Elsewhere three'].map(link).join('')
+const vid=()=>`<button class="vid" aria-pressed="false" aria-label="Play the demo video (placeholder)"><i></i><em>Video still goes here</em></button>`
+const ago=d=>d<14?`${d} days ago`:d<60?`${Math.round(d/7)} weeks ago`:d<365?`${Math.round(d/30)} months ago`:`${Math.round(d/365)} years ago`
+const year=d=>new Date(Date.now()-d*864e5).getFullYear()
+const when=d=>`<time>${ago(d)}</time>`
+// In E, one short ordered list picks the featured posts: first one leads. Everything not on it is writing.
+const ALL={decision:DEC,team:TEAM,demo:[...DEMO,true],retro:['Retrospectives',sum('newest')]}
+const picks=()=>S.feat.split(',').filter(k=>ALL[k])
+const others=()=>S.age==='none'?[]:[['Retrospectives',+S.age],['Another post',+S.age+70],['An older post',+S.age+190]].filter(p=>S.variant!=='E'||p[0]!=='Retrospectives'||!picks().includes('retro'))
+const state=()=>{const n=others()[0];return !n?'empty':n[1]>+S.after?'stale':'fresh'}
+
+const V={
+E(o,s){const f=s==='fresh',[l,...rest]=picks().map(k=>ALL[k]);return `<div class="wrap"><header class="top"><a class="who" href="#" aria-label="Joe Wallace"><i class="mini" aria-hidden="true">Joe</i><span>Joe Wallace</span></a>${sw()}<nav>${s==='empty'?'':link('Posts')}<a class="cta" href="#">Contact</a></nav></header><main>
+  <section class="intro"><h1>${H}</h1><div class="bio"><div class="photo" role="img" aria-label="Joe Wallace (photo placeholder)">Photo of Joe</div><p>${P}</p></div></section>
+  <div class="cols ${f?'has':''}"><article class="lead ${l[2]?'':'words'}">${l[2]?vid():''}<div><h3>${link(l[0])}</h3><p>${l[1]}</p></div></article>
+  ${f?`<section class="rail"><h2>Writing</h2><ul>${o.map(p=>`<li>${link(p[0])}${when(p[1])}</li>`).join('')}</ul></section>`:''}
+  <div class="pair">${rest.map(p=>`<article>${p[2]?vid():''}<h3>${link(p[0])}</h3><p>${p[1]}</p></article>`).join('')}</div></div>
+  </main><footer><div class="links">${elsewhere}</div></footer></div>`},
+A(o,s){return `<div class="wrap"><main>
+  <section class="intro"><p class="who">Joe Wallace</p><h1>${H}</h1><p>${P}</p><div class="act">${link('Contact')}${elsewhere}</div></section>
+  ${s==='fresh'?`<a class="new" href="#"><b>New</b> <u>${o[0][0]}</u>, ${when(o[0][1])}</a>`:''}
+  <section><h2>Featured posts</h2><ul class="feat">${[DEC,TEAM,DEMO].map((p,i)=>`<li><div><h3>${link(p[0])}</h3><p class="dim">${p[1]}</p></div>${i===2?vid():''}</li>`).join('')}</ul></section>
+  ${s==='empty'?'':`<section><h2>More posts</h2><ul class="more">${(s==='fresh'?o.slice(1):o).map(p=>`<li>${link(p[0])}</li>`).join('')}</ul></section>`}
+  </main><footer class="links">${link('Contact')}${elsewhere}</footer></div>`},
+B(o,s){return `<div class="wrap"><header class="pan"><p class="who">Joe Wallace</p><h1>${H}</h1><p>${P}</p><a class="cta" href="#">Contact</a><div class="links">${elsewhere}</div></header>
+  <main class="stream">
+  ${s==='fresh'?`<section class="latest"><h2>Latest post, ${ago(o[0][1])}</h2><h3>${link(o[0][0])}</h3><p>${sum('newest')}</p></section>`:''}
+  <section><h2>Featured posts</h2><article>${vid()}<h3>${link(DEMO[0])}</h3><p class="dim">${DEMO[1]}</p></article>${[DEC,TEAM].map(p=>`<article><h3>${link(p[0])}</h3><p class="dim">${p[1]}</p></article>`).join('')}</section>
+  ${s==='empty'?'':`<section class="older"><h2>Other posts</h2><ul>${(s==='fresh'?o.slice(1):o).map(p=>`<li>${link(p[0])}<time>${year(p[1])}</time></li>`).join('')}</ul></section>`}
+  </main></div>`},
+C(o,s){const f=s==='fresh';return `<div class="wrap"><header class="top"><a class="who" href="#">Joe Wallace</a><nav>${s==='empty'?'':link('All posts')}<a class="cta" href="#">Contact</a></nav></header><main>
+  <section class="intro"><h1>${H}</h1><p>${P}</p></section>
+  <div class="cols ${f?'has':''}"><section aria-label="Featured posts"><article class="lead">${vid()}<div><h3>${link(DEMO[0])}</h3><p>${DEMO[1]}</p></div></article>
+  <div class="pair">${[DEC,TEAM].map(p=>`<article><h3>${link(p[0])}</h3><p>${p[1]}</p></article>`).join('')}</div></section>
+  ${f?`<section class="rail"><h2>Writing</h2><ul>${o.map(p=>`<li>${link(p[0])}${when(p[1])}</li>`).join('')}</ul></section>`:''}</div>
+  </main><footer><div class="links">${elsewhere}</div>${link('Contact')}</footer></div>`},
+D(o,s){const row=(p,x='',y='')=>`<li><h3>${link(p[0])}${x}</h3><p>${p[1]}</p>${y}</li>`,f=s==='fresh';return `<div class="wrap"><main>
+  <section class="intro"><p class="who">Joe Wallace</p><h1>${H}</h1><p>${P}</p></section>
+  <section><h2>Posts</h2><ul class="rows">${f?row([o[0][0],sum('newest')],'<span class="tag">New</span>'):''}${row(DEC)}${row(TEAM)}${row(DEMO,'','<button class="watch" aria-expanded="false">Watch it here</button>')}
+  ${(f?o.slice(1):o).map(p=>`<li class="small"><h3>${link(p[0])}</h3><time>${year(p[1])}</time></li>`).join('')}</ul></section>
+  <a class="big" href="#">Contact</a></main><footer class="links">${elsewhere}</footer></div>`}}
+
+const RULE={E:{fresh:'its own column beside the lead, or right after it on a phone',stale:'column gone, only a “Posts” link',empty:'no trace of writing'},
+ A:{fresh:'one “New” line under the introduction',stale:'line gone, posts listed at the end without dates',empty:'no trace of writing'},
+ B:{fresh:'newest post sits above the featured ones',stale:'moves below them, small, with only a year',empty:'no trace of writing'},
+ C:{fresh:'its own column beside the video',stale:'column gone, only an “All posts” link',empty:'no trace of writing'},
+ D:{fresh:'tagged “New” at the top of the one list',stale:'drops to a small line below the featured posts',empty:'the list is just shorter'}}
+const url=(x={})=>'?'+new URLSearchParams({...S,...x})
+const sw=()=>`<div class="sw"><button class="swb" aria-expanded="false" aria-label="Appearance"></button><div role="radiogroup" aria-label="Appearance">${['light','auto','dark'].map(m=>`<label><input type="radio" name="m" value="${m}" ${m===S.mode?'checked':''}><span>${m[0].toUpperCase()+m.slice(1)}</span></label>`).join('')}</div></div>`
+const paint=()=>{root.style.colorScheme=S.mode==='auto'?'light dark':S.mode;const b=$('.swb');if(b)b.dataset.mode=S.mode}
+function show(){root.dataset.v=S.variant;paint()
+  const s=state(),fr=(t,x)=>`<figure><figcaption>${t}</figcaption><iframe title="${t}" src="${url({view:'full',bare:1,...x})}"></iframe></figure>`
+  $('#app').innerHTML=S.view==='full'||bare?(S.variant==='E'?'':sw())+V[S.variant](others(),s):`<div id="frames">${S.view==='phone'?fr(`Phone, ${s}`):fr('Fresh',{age:3})+fr('Stale',{age:730})+fr('Empty',{age:'none'})}</div>`
+  $('#bar b').textContent=`${S.variant} (${NAMES[S.variant]})`
+  $('#bar output').textContent=S.view==='three'?`fresh: ${RULE[S.variant].fresh} · stale: ${RULE[S.variant].stale} · empty: ${RULE[S.variant].empty}`:`writing is ${s}: ${RULE[S.variant][s]}`
+  watchPhoto()
+  $('#feat').style.display=S.variant==='E'?'':'none'
+  paint()
+  if(bare)$('#bar').hidden=true,$('#bar').style.display='none';else{root.style.setProperty('--barh',$('#bar').offsetHeight+22+'px');try{history.replaceState(null,'',url())}catch{}}}
+// E: the photo moves into the header once the big one has scrolled under it
+let io;const watchPhoto=()=>{io?.disconnect();const p=$('.photo'),t=$('.top');if(!p||S.variant!=='E')return
+  io=new IntersectionObserver(([e])=>t.classList.toggle('me',!e.isIntersecting&&e.boundingClientRect.top<t.offsetHeight),{rootMargin:`-${t.offsetHeight}px 0px 0px`});io.observe(p)}
+const menu=on=>{const b=$('.swb');if(b){b.setAttribute('aria-expanded',on);b.parentNode.classList.toggle('open',on)}}
+addEventListener('click',e=>{const b=e.target.closest('.swb');if(b)menu(b.getAttribute('aria-expanded')!=='true');else if(!e.target.closest('.sw'))menu(false)})
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.sw.open')){menu(false);$('.swb').focus()}})
+const step=d=>{S.variant='EABCD'[('EABCD'.indexOf(S.variant)+d+5)%5];show();scrollTo(0,0)}
+$('#bar').onclick=e=>e.target.dataset.d&&step(+e.target.dataset.d)
+$('#bar').onchange=e=>{S[e.target.id]=e.target.value;show()}
+$('#app').onchange=e=>{if(e.target.name==='m'){S.mode=e.target.value;paint();if(!bare)try{history.replaceState(null,'',url())}catch{}}}
+$('#app').onclick=e=>{const v=e.target.closest('.vid'),w=e.target.closest('.watch');if(e.target.closest('a'))e.preventDefault()
+  if(v){const on=v.getAttribute('aria-pressed')!=='true';v.setAttribute('aria-pressed',on);v.querySelector('em').textContent=on?'Pretend it’s playing':'Video still goes here'}
+  if(w){const on=w.getAttribute('aria-expanded')!=='true';w.setAttribute('aria-expanded',on);w.textContent=on?'Close the video':'Watch it here';on?w.insertAdjacentHTML('afterend',vid()):w.nextElementSibling.remove()}}
+addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey||bare)return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)})
+addEventListener('resize',()=>{if(!bare)root.style.setProperty('--barh',$('#bar').offsetHeight+22+'px')})
+show()
+}</script>
+</body>
+</html>

@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "prototype:home": "echo 'Open http://localhost:4174/?variant=E' && python3 -m http.server 4174 --directory prototypes/home"
+  },
   "devDependencies": {
     "@joecwallace/factory": "^0.2.1"
   }

@@ -1,0 +1,14 @@
+# joecwallace.com
+
+This repo is public, and so are its issues, pull requests and pushed branches. Terms are in `GLOSSARY.md`.
+
+## Joe's prose
+
+These rules cover all prose on the site: posts, the introduction, headlines, titles and summaries. Interface labels are exempt.
+
+- **Joe writes every word.** His prose in a file changes only by his own hand. Tell him what's wrong, down to the typos, and he fixes it.
+- **Suggest in the chat.** Say what's wrong with a sentence first. Then you may offer one replacement for it, starting "Try something like...". One sentence at a time.
+- **Drafts live in the private stash** until they're **Cleared**: `.private/` in the main checkout, a private repo of its own. Until then, keep their wording out of branches, commits, issues and pull requests here.
+- **Only Joe clears text**, live in a session, and only the exact text he saw. Any later edit has to be cleared again.
+
+To start, outline, check or clear a piece of writing, use the `site-writing` skill. It replaces `writing-shape` and `writing-beats` here, because those write the paragraphs themselves.

@@ -1,6 +1,6 @@
 ---
 name: site-writing
-description: Joe's own prose for joecwallace.com, from idea to published. Use when Joe wants to save a thought for later, start or continue a post or the introduction (by name or ticket number), make a ticket for one, have a draft checked, or get text cleared or published.
+description: Joe's own prose for joecwallace.com, from Thought to published. Use when Joe wants to save a thought for later, start or continue a post or the introduction (by name or ticket number), make a ticket for one, have a draft checked, or get text cleared or published.
 argument-hint: "[thought | piece | ticket number]"
 ---
 
@@ -26,11 +26,12 @@ A new piece gets its own folder in `$STASH/pieces/`, named with a short slug. A 
 
 Take the first that fits what Joe gave you:
 
-- a ticket number: [find its piece](#from-a-ticket)
-- a request for a ticket: [create it](#create-a-ticket)
-- a piece he names, or a request to start one: continue below
+- words he asks you to save, whatever they mention: [save a thought](#save-a-thought)
+- a bare ticket number: [find its piece](#from-a-ticket)
+- a request to make a ticket: [create it](#create-a-ticket)
+- a request to start, continue, check, clear or publish a piece, or just its folder name: continue below
 - nothing: list the folders in `$STASH/pieces/` with where each one is, marking the Thoughts, and ask which to work on, or whether to start a new one
-- anything else, including when you can't tell whether he's saving or starting: [save a thought](#save-a-thought)
+- anything else, including words that only mention a piece, and any time you can't tell whether he's saving or starting: [save a thought](#save-a-thought)
 
 Read everything in the piece's folder, and whatever its notes point to. Then take the first row that fits:
 
@@ -44,7 +45,7 @@ Read everything in the piece's folder, and whatever its notes point to. Then tak
 
 ## Save a thought
 
-Ask nothing. For each thought, make a new folder and save Joe's words, exactly as he gave them, under `## Thought` in its `notes.md`. Commit and push.
+Ask nothing. For each thought, make a new folder and save Joe's words, exactly as he gave them, under `## Thought` in its `notes.md`.
 
 Reply with each folder name, any existing piece that looks similar, and how to start one: `/site-writing <folder>`.
 
@@ -54,14 +55,14 @@ Reply with each folder name, any existing piece that looks similar, and how to s
 gh issue view <number> --json title,labels
 ```
 
-The piece is the folder whose name is the ticket's title. If the ticket has the `writing` label and that folder exists, continue it from [Start](#start)'s table. Otherwise answer in the chat and stop, leaving the ticket as it is:
+The piece is the folder whose name is the ticket's title. If the ticket has the `writing` label and that folder exists, continue it as [Start](#start) does a named piece: read its folder, then use the table. Otherwise answer in the chat and stop, leaving the ticket as it is:
 
 - no `writing` label: say this isn't a writing ticket
-- no such folder: show the folder names closest to the title, and offer to start a new piece under it
+- no such folder: show the folder names closest to the title, and offer to start a new piece under the ticket's title
 
 ## Create a ticket
 
-Only when Joe asks. GitHub keeps old titles visible, so show him the exact folder name and wait for his yes. If the name gives too much away, rename the folder, commit and push, and show him the new one.
+Only when Joe asks. GitHub keeps old titles visible, so show him the exact folder name and wait for his yes. If the name gives too much away, rename the folder and ask again.
 
 ```sh
 gh issue create --title "<folder>" --label writing --body ""

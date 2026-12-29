@@ -6,6 +6,10 @@
       "name": "Backlog"
     },
     {
+      "id": "writing",
+      "name": "Writing"
+    },
+    {
       "id": "idea",
       "name": "Big Idea",
       "skill": "wayfinder",
@@ -53,6 +57,22 @@
     }
   ],
   "paths": [
+    {
+      "name": "Writing",
+      "columns": [
+        "writing",
+        "review"
+      ],
+      "optional": [
+        "review"
+      ],
+      "types": [
+        {
+          "name": "Writing",
+          "label": "writing"
+        }
+      ]
+    },
     {
       "name": "Big Idea",
       "columns": [

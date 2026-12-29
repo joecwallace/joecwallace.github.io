@@ -11,3 +11,7 @@ _Avoid_: Article, story, work story, blog entry
 **Featured Post**:
 A **Post** that the home page points to as evidence of what Joe does.
 _Avoid_: Work, piece of work, project, case study
+
+**Cleared**:
+Said of exact text that Joe has approved to be public. Text that has changed since is not cleared.
+_Avoid_: Approved, signed off, reviewed

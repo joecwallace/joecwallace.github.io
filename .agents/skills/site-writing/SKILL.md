@@ -1,7 +1,7 @@
 ---
 name: site-writing
-description: Joe's own prose for joecwallace.com, from idea to published. Use when Joe wants to start or continue a post or the introduction, have a draft checked, or get text cleared or published.
-argument-hint: "[piece]"
+description: Joe's own prose for joecwallace.com, from idea to published. Use when Joe wants to save a thought for later, start or continue a post or the introduction (by name or ticket number), make a ticket for one, have a draft checked, or get text cleared or published.
+argument-hint: "[thought | piece | ticket number]"
 ---
 
 Joe writes; you ask, outline and check. The rules under "Joe's prose" in this repo's `AGENTS.md` bind every step here.
@@ -22,7 +22,15 @@ Whenever you've changed the stash, commit just the files you changed and push. O
 
 ## Start
 
-With no piece named, list the folders in `$STASH/pieces/` with where each one is, and ask which to work on, or whether to start a new one. A new piece gets a folder with a short slug.
+A new piece gets its own folder in `$STASH/pieces/`, named with a short slug. A piece is a **Thought** until Joe has answered a question: its `notes.md` has no `## Answers`, and it has no `outline.md` or `draft.md`. A `clearance.md` alone leaves it a Thought.
+
+Take the first that fits what Joe gave you:
+
+- a ticket number: [find its piece](#from-a-ticket)
+- a request for a ticket: [create it](#create-a-ticket)
+- a piece he names, or a request to start one: continue below
+- nothing: list the folders in `$STASH/pieces/` with where each one is, marking the Thoughts, and ask which to work on, or whether to start a new one
+- anything else, including when you can't tell whether he's saving or starting: [save a thought](#save-a-thought)
 
 Read everything in the piece's folder, and whatever its notes point to. Then take the first row that fits:
 
@@ -34,9 +42,34 @@ Read everything in the piece's folder, and whatever its notes point to. Then tak
 | has an `outline.md` | show the outline, give Joe the full path for `draft.md`, and stop: the next move is his |
 | none of these | [Ask](#ask), then [Outline](#outline) |
 
+## Save a thought
+
+Ask nothing. For each thought, make a new folder and save Joe's words, exactly as he gave them, under `## Thought` in its `notes.md`. Commit and push.
+
+Reply with each folder name, any existing piece that looks similar, and how to start one: `/site-writing <folder>`.
+
+## From a ticket
+
+```sh
+gh issue view <number> --json title,labels
+```
+
+The piece is the folder whose name is the ticket's title. If the ticket has the `writing` label and that folder exists, continue it from [Start](#start)'s table. Otherwise answer in the chat and stop, leaving the ticket as it is:
+
+- no `writing` label: say this isn't a writing ticket
+- no such folder: show the folder names closest to the title, and offer to start a new piece under it
+
+## Create a ticket
+
+Only when Joe asks. GitHub keeps old titles visible, so show him the exact folder name and wait for his yes. If the name gives too much away, rename the folder, commit and push, and show him the new one.
+
+```sh
+gh issue create --title "<folder>" --label writing --body ""
+```
+
 ## Ask
 
-Ask one question at a time and wait. Save each answer to `notes.md` **word for word** before asking the next. Skip a question the notes already answer in Joe's words. With each question, suggest he dictates the answer: speech sounds more like him.
+Ask one question at a time and wait. Save each answer under `## Answers` in `notes.md`, **word for word**, before asking the next. Skip a question the notes already answer in Joe's words. With each question, suggest he dictates the answer: speech sounds more like him.
 
 For a post, when an answer is general, ask for the specific moment behind it:
 

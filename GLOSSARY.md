@@ -12,6 +12,14 @@ _Avoid_: Theme, skin
 A playful **Mode** that changes more than color: Terminal, Desktop, Transit or Arcade.
 _Avoid_: Theme, skin
 
+**Piece**:
+One text Joe writes for the site, at any stage from **Thought** to published: a **Post**, or something shorter such as the introduction.
+_Avoid_: Draft (one stage of a piece), article, content
+
+**Thought**:
+A **Piece** Joe has saved but hasn't started working on.
+_Avoid_: Idea, Big Idea (a kind of ticket on the Board), concept, draft
+
 **Post**:
 A piece of writing by Joe, published on the site. It may include a video or images.
 _Avoid_: Article, story, work story, blog entry

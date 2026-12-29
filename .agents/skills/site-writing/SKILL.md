@@ -36,9 +36,9 @@ Read everything in the piece's folder, and whatever its notes point to. Then tak
 
 ## Ask
 
-Ask one question at a time and wait. Save each answer to `notes.md` **word for word** before asking the next. Skip a question the notes already answer in Joe's words. When an answer is general, ask for the specific moment behind it.
+Ask one question at a time and wait. Save each answer to `notes.md` **word for word** before asking the next. Skip a question the notes already answer in Joe's words. With each question, suggest he dictates the answer: speech sounds more like him.
 
-For a post:
+For a post, when an answer is general, ask for the specific moment behind it:
 
 1. What should the reader believe about you by the end?
 2. What happened? Start with one specific moment.
@@ -46,12 +46,13 @@ For a post:
 4. How did it turn out, and what did it cost or teach you?
 5. What can't be said, and who needs to see it before it's published?
 
-For a short piece such as the introduction:
+For a short piece such as the introduction, take each answer as it stands. Question 3 is where the wording gets specific: if that answer reads like a résumé, ask once how he'd say it to a friend.
 
 1. Who's reading?
 2. What's the one thing they should remember?
 3. How would you say what you do, out loud, to someone you just met?
-4. What can't be said?
+4. What should they do next?
+5. What can't be said?
 
 Record anyone who needs to see it under Readers in `clearance.md`, as waiting.
 

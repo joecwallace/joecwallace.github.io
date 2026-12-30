@@ -1,0 +1,68 @@
+// Made-up content for tests and local previews. None of it is Joe's prose.
+// Dates count back from today, so fresh writing stays fresh.
+import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const asset = (name) => fileURLToPath(new URL(name, import.meta.url));
+
+export const daysAgo = (days) => new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
+
+const NAMES = ['alpha', 'bravo', 'charlie', 'delta'];
+
+/** Posts that can be featured. The first one is the Lead Post. */
+export const featuredPosts = (count) =>
+  NAMES.slice(0, count).map((name, i) => ({
+    name: `made-up-${name}`,
+    title: `Made-up featured post ${name}`,
+    date: daysAgo(400 + i),
+    summary: `A made-up summary of the ${name} post, long enough to run to a second line on a phone.`,
+  }));
+
+/** Posts that aren't featured, newest first. */
+export const writingPosts = (ages = [5, 12, 20, 33, 41, 55, 70]) =>
+  ages.map((age, i) => ({
+    name: `made-up-note-${i + 1}`,
+    title: `Made-up note number ${i + 1}`,
+    date: daysAgo(age),
+    summary: `A made-up summary of note ${i + 1}.`,
+  }));
+
+export const BODY = `A made-up paragraph. It has "straight quotes" - and a spaced hyphen - which stay as typed.
+
+## A made-up section
+
+![A made-up diagram of two boxes](made-up-alpha/diagram.png)
+
+\`\`\`js
+// A made-up comment
+const answer = (question) => \`\${question}: \${6 * 7}\`;
+\`\`\`
+`;
+
+export const INTRODUCTION = `Made-up introduction, first sentence. The second made-up sentence says what this person does. A third one invites you to look around.
+`;
+
+const frontMatter = (fields) =>
+  `---\n${Object.entries(fields)
+    .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
+    .join('\n')}\n---\n`;
+
+/**
+ * Writes a content folder: featured.yml and prose/.
+ * `featured` and `writing` are lists of posts, as made above.
+ */
+export function writeContent(dir, { featured = featuredPosts(4), writing = writingPosts() } = {}) {
+  rmSync(dir, { recursive: true, force: true });
+  const prose = join(dir, 'prose');
+  mkdirSync(join(prose, 'posts', 'made-up-alpha'), { recursive: true });
+  mkdirSync(join(prose, 'introduction'));
+  writeFileSync(join(prose, 'introduction.md'), INTRODUCTION);
+  copyFileSync(asset('photo.jpg'), join(prose, 'introduction', 'joe.jpg'));
+  copyFileSync(asset('diagram.png'), join(prose, 'posts', 'made-up-alpha', 'diagram.png'));
+  writeFileSync(join(dir, 'featured.yml'), featured.map((post) => `- ${post.name}\n`).join(''));
+  for (const { name, body, ...fields } of [...featured, ...writing]) {
+    const text = body ?? (name === 'made-up-alpha' ? BODY : 'A made-up paragraph.\n');
+    writeFileSync(join(prose, 'posts', `${name}.md`), `${frontMatter(fields)}\n${text}`);
+  }
+}

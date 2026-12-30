@@ -1,0 +1,23 @@
+---
+import { render } from 'astro:content';
+import { content, type Post } from '../../content';
+import { fullDate } from '../../dates.mjs';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const { posts } = await content();
+  return posts.map((post) => ({ params: { name: post.name }, props: { post } }));
+}
+
+const { post } = Astro.props as { post: Post };
+const { Content } = await render(post.entry);
+---
+
+<Base title={post.title}>
+  <article class="post">
+    <h1>{post.title}</h1>
+    <time datetime={post.date}>{fullDate(post.date)}</time>
+    {/* A Post's video goes here. */}
+    <div class="body"><Content /></div>
+  </article>
+</Base>

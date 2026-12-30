@@ -1,6 +1,6 @@
 ---
-import ModeControl from './ModeControl.astro';
-import { NAME } from '../site.mjs';
+import ModePicker from './ModePicker.astro';
+import { EMAIL, NAME } from '../site.mjs';
 
 interface Props {
   postsLink: boolean;
@@ -16,12 +16,12 @@ const { postsLink, miniPhoto } = Astro.props;
     <span>{NAME}</span>
   </a>
   <nav aria-label="Site">
-    <ModeControl />
+    <ModePicker />
     {postsLink && <a href="/posts/">Posts</a>}
-    <a class="cta" href="#contact" data-contact>Contact</a>
+    <a class="cta" href={`mailto:${EMAIL}`}>Contact</a>
   </nav>
+  <p class="copied" role="status"></p>
 </header>
-<p class="copied" role="status"></p>
 
 {
   miniPhoto && (
@@ -36,3 +36,23 @@ const { postsLink, miniPhoto } = Astro.props;
     </script>
   )
 }
+
+<script>
+  // Contact, in the nav and the footer, copies the address and says so. If it can't, it opens an email.
+  const message = document.querySelector('.copied')!;
+  let clearing: number;
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.cta')) {
+    link.addEventListener('click', async (event) => {
+      event.preventDefault();
+      clearTimeout(clearing);
+      const email = link.href.replace('mailto:', '');
+      try {
+        await navigator.clipboard.writeText(email);
+        message.textContent = `Copied ${email}`;
+        clearing = window.setTimeout(() => (message.textContent = ''), 8000);
+      } catch {
+        location.assign(link.href);
+      }
+    });
+  }
+</script>

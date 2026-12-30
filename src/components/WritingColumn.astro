@@ -1,37 +1,30 @@
 ---
-// Writing shows while it's fresh. The browser checks again, so a page that isn't rebuilt still goes stale.
-import type { Post } from '../content';
-import { freshUntil, fullDate, today } from '../dates.mjs';
+// Writing shows for three months. The browser checks, so a page that isn't rebuilt still goes stale.
+import { fullDate, postUrl, type Post } from '../content';
 
 interface Props {
   writing: Post[];
 }
 
 const { writing } = Astro.props;
-const until = writing.length ? freshUntil(writing[0].date) : '';
-const fresh = until >= today();
+const until = new Date(writing[0].data.date);
+until.setUTCMonth(until.getUTCMonth() + 3);
 ---
 
-{
-  fresh && (
-    <>
-      <section class="writing panel" aria-labelledby="writing" data-fresh-until={until}>
-        <h2 id="writing">Writing</h2>
-        <ul>
-          {writing.slice(0, 5).map((post) => (
-            <li>
-              <a href={post.url}>{post.title}</a>
-              <time datetime={post.date}>{fullDate(post.date)}</time>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <script is:inline>
-        {
-          const column = document.currentScript.previousElementSibling;
-          if (new Date().toISOString().slice(0, 10) > column.dataset.freshUntil) column.remove();
-        }
-      </script>
-    </>
-  )
-}
+<section class="writing" aria-labelledby="writing" data-fresh-until={until.toISOString()}>
+  <h2 id="writing">Writing</h2>
+  <ul>
+    {writing.slice(0, 5).map((post) => (
+      <li>
+        <a href={postUrl(post)}>{post.data.title}</a>
+        <time datetime={post.data.date.toISOString()}>{fullDate(post.data.date)}</time>
+      </li>
+    ))}
+  </ul>
+</section>
+<script is:inline>
+  {
+    const column = document.currentScript.previousElementSibling;
+    if (new Date() > new Date(column.dataset.freshUntil)) column.remove();
+  }
+</script>

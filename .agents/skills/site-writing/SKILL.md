@@ -16,7 +16,7 @@ STASH="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.pr
 
 This gives the same folder from every worktree. If it's missing, stop and tell Joe. Read its `README.md`, which says what each file holds, who writes it, and when a piece is **cleared**. Then read `always-fine.md` and `never.md`.
 
-In `draft.md` you may fill in the date and a video's file names and running time (see [A post's draft](#a-posts-draft)), or save text Joe pastes in the chat, word for word.
+In `draft.md` you may fill in the date and a video's file names (see [A post's draft](#a-posts-draft)), or save text Joe pastes in the chat, word for word.
 
 Whenever you've changed the stash, commit just the files you changed and push. Other sessions may be using it.
 
@@ -100,7 +100,7 @@ Joe picks one or mixes them. Save his choice to `outline.md`, give him the full 
 
 ## A post's draft
 
-Publishing copies `draft.md` unchanged, so it has to be in the form the build reads (`src/content.ts`):
+Publishing copies `draft.md` unchanged, so it has to be in the form the build reads (`src/content.config.ts`):
 
 ```yaml
 ---
@@ -108,16 +108,15 @@ title: ...
 date: YYYY-MM-DD        # today or earlier
 summary: ...
 video:                  # only for a post with a video
-  file: demo.mp4        # under 50 MiB
-  still: still.jpg      # shown until play: .jpg, .jpeg, .png or .webp
-  captions: captions.vtt  # WebVTT
-  runningTime: "1:23"   # or "1:02:03"
+  file: <post-name>/demo.mp4          # under 50 MiB
+  still: <post-name>/still.jpg        # shown until play: .jpg, .jpeg, .png or .webp
+  captions: <post-name>/captions.vtt  # WebVTT
 ---
 ```
 
-`file`, `still` and `captions` each take a bare file name, of a file in the piece's `media/`.
+The build doesn't check these, so check them here: the date is a real one and not in the future, the video is under 50 MiB, and the captions are WebVTT. It turns an impossible date such as `2026-02-30` into another day without saying so.
 
-An image in the text is linked as `<post-name>/<file>`, where `<post-name>` is the piece's folder: `![alt text](<post-name>/diagram.png)` shows `media/diagram.png`. The link starts from `content/prose/posts/<post-name>.md`, where the text will be.
+Video files and images are all written as `<post-name>/<file>`, where `<post-name>` is the piece's folder: `![alt text](<post-name>/diagram.png)` shows `media/diagram.png`. The path starts from `content/prose/posts/<post-name>.md`, where the text will be.
 
 ## Check
 

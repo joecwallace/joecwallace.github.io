@@ -1,145 +1,40 @@
-// Everything the pages show from the content folder, checked. Bad content stops the build.
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { imageMetadata } from 'astro/assets/utils';
-import { parse } from 'yaml';
-import { today } from './dates.mjs';
-import { CONTENT_DIR, INTRODUCTION, INTRODUCTION_SENTENCE, mediaFolder, PHOTO, POSTS_DIR } from './site.mjs';
+import { CONTENT_DIR } from './site.mjs';
 
-export interface Video {
-  /** The names of its files, which are in the Post's media folder. */
-  file: string;
-  still: string;
-  captions: string;
-  /** As shown to visitors, such as "1:23". */
-  runningTime: string;
-  /** The still frame's size, which is the video's too. */
-  width: number;
-  height: number;
-}
+export type Post = CollectionEntry<'posts'>;
 
-export interface Post {
-  /** The file's name, which is also its Piece's folder in the private stash. */
-  name: string;
-  url: string;
-  title: string;
-  /** YYYY-MM-DD */
-  date: string;
-  summary: string;
-  video?: Video;
-  entry: CollectionEntry<'posts'>;
-}
+export const postUrl = (post: Post) => `/posts/${post.id}/`;
 
-const stop = (file: string, problem: string): never => {
-  throw new Error(`Bad content in ${file}: ${problem}`);
-};
+/** "December 29, 2026" */
+export const fullDate = (date: Date) =>
+  new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(date);
 
-/** YAML as written: dates stay text, so that a date like 2026-02-30 can't roll over unnoticed. */
-function readYaml(file: string, text: string): unknown {
-  try {
-    return parse(text, { schema: 'core' });
-  } catch (error) {
-    return stop(file, `it isn't valid YAML. ${(error as Error).message}`);
-  }
-}
+/** Every Post, newest first. */
+export const allPosts = async () =>
+  (await getCollection('posts')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
-function read(file: string): string {
-  if (!existsSync(resolve(file))) stop(file, 'the file is missing');
-  return readFileSync(resolve(file), 'utf8');
-}
-
-const isDate = (value: string) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-  !Number.isNaN(Date.parse(value)) &&
-  new Date(value).toISOString().startsWith(value);
-
-function textField(file: string, field: string, value: unknown): string {
-  if (value === undefined || value === null || value === '') stop(file, `"${field}" is missing`);
-  if (typeof value !== 'string' || !value.trim()) stop(file, `"${field}" is invalid: it has to be text`);
-  return value as string;
-}
-
-async function checkVideo(value: unknown, name: string): Promise<Video> {
-  const post = join(POSTS_DIR, `${name}.md`);
-  if (!value || typeof value !== 'object' || Array.isArray(value)) stop(post, '"video" is invalid: it has to be a set of fields');
-  const fields = value as Record<string, unknown>;
-  const invalid = (field: string, problem: string) => stop(post, `"video.${field}" is invalid: ${problem}`);
-  const text = (field: string) => textField(post, `video.${field}`, fields[field]);
-  const path = (file: string) => join(mediaFolder(name), file);
-  /** A field that names a file in the Post's media folder, which has to be there. */
-  const media = (field: string, extension?: string) => {
-    const file = text(field);
-    if (/[/\\]/.test(file)) invalid(field, "it has to be the name of a file in the Post's media folder");
-    if (extension && !file.endsWith(extension)) invalid(field, `it has to be a ${extension} file`);
-    if (!existsSync(resolve(path(file)))) stop(path(file), 'the file is missing');
-    return file;
-  };
-  const video = {
-    file: media('file', '.mp4'),
-    still: media('still'),
-    captions: media('captions', '.vtt'),
-    runningTime: text('runningTime'),
-  };
-  if (!/^(\d+:[0-5])?\d:[0-5]\d$/.test(video.runningTime)) invalid('runningTime', 'write it as 1:23, or 1:02:03');
-  if (statSync(resolve(path(video.file))).size >= 50 * 1024 * 1024) stop(path(video.file), 'a video has to be under 50 MiB');
-  if (!/^\uFEFF?WEBVTT/.test(read(path(video.captions)))) stop(path(video.captions), "it isn't WebVTT captions");
-  const { width, height } = await imageMetadata(readFileSync(resolve(path(video.still)))).catch(() =>
-    stop(path(video.still), "it isn't a picture"),
-  );
-  return { ...video, width, height };
-}
-
-async function checkPost(entry: CollectionEntry<'posts'>): Promise<Post> {
-  const file = join(POSTS_DIR, `${entry.id}.md`);
-  const frontMatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(read(file))?.[1] ?? '';
-  const fields = (readYaml(file, frontMatter) ?? {}) as Record<string, unknown>;
-  const text = (field: string) => textField(file, field, fields[field]);
-  const title = text('title');
-  const date = text('date');
-  if (!isDate(date)) stop(file, `"date" is invalid: ${date} isn't a date written as YYYY-MM-DD`);
-  if (date > today()) stop(file, `"date" ${date} is in the future`);
-  const summary = text('summary');
-  const video = fields.video === undefined ? undefined : await checkVideo(fields.video, entry.id);
-  return { name: entry.id, url: `/posts/${encodeURIComponent(entry.id)}/`, title, date, summary, video, entry };
-}
-
-function checkFeatured(posts: Post[]): Post[] {
-  const file = join(CONTENT_DIR, 'featured.yml');
-  const list = readYaml(file, read(file)) ?? [];
-  if (!Array.isArray(list)) return stop(file, 'it has to be a list of Post names');
-  if (list.length === 0) stop(file, 'the list is empty');
-  if (list.length > 4) stop(file, `the list has ${list.length} Posts, and four is the most`);
-  return list.map((name, i) => {
-    if (list.indexOf(name) !== i) stop(file, `"${name}" is on the list twice`);
-    return posts.find((post) => post.name === name) ?? stop(file, `there's no Post named "${name}"`);
+/** The Featured Posts, Lead Post first, and the Writing, newest first. Either can be empty. */
+export async function homePosts() {
+  const posts = await allPosts();
+  const list = readFileSync(`${CONTENT_DIR}/featured.yml`, 'utf8');
+  const featured = [...list.matchAll(/^- *(\S+)/gm)].map(([, name]) => {
+    const post = posts.find(({ id }) => id === name);
+    if (!post) throw new Error(`featured.yml: there's no Post named "${name}"`);
+    return post;
   });
+  return { featured, writing: posts.filter((post) => !featured.includes(post)) };
 }
 
-async function load() {
-  const [introduction] = await getCollection('introduction');
-  const text = read(INTRODUCTION);
-  if (!text.trim()) stop(INTRODUCTION, 'the introduction is empty');
-  // Line breaks don't matter, as they don't show on the page.
-  if (!text.replace(/\s+/g, ' ').includes(INTRODUCTION_SENTENCE)) {
-    stop(INTRODUCTION, `it no longer contains the sentence that describes the site: "${INTRODUCTION_SENTENCE}"`);
-  }
-  if (!existsSync(resolve(PHOTO))) stop(PHOTO, 'the file is missing');
+const files = import.meta.glob<string>('@content/prose/posts/*/*.{mp4,vtt}', {
+  query: '?url&no-inline',
+  import: 'default',
+  eager: true,
+});
 
-  const posts = (await Promise.all((await getCollection('posts')).map(checkPost)))
-    .sort((a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name));
-  const featured = checkFeatured(posts);
-  return {
-    introduction,
-    /** Every Post, newest first. */
-    posts,
-    /** The Featured Posts, Lead Post first. */
-    featured,
-    /** The rest, newest first. */
-    writing: posts.filter((post) => !featured.includes(post)),
-  };
+/** The address of a video or captions file, given as `<post-name>/<file>`. */
+export function fileUrl(file: string) {
+  const path = Object.keys(files).find((path) => path.endsWith(`/prose/posts/${file}`));
+  if (!path) throw new Error(`There's no file at prose/posts/${file}`);
+  return files[path];
 }
-
-let loaded: ReturnType<typeof load> | undefined;
-/** In a build the content is read once. The preview reads it again each time, so that edits show. */
-export const content = () => (import.meta.env.DEV ? load() : (loaded ??= load()));

@@ -75,15 +75,14 @@ time { display: block; color: var(--dim); font-size: 15px; }
 .scrolled .mini { width: 46px; margin-right: 12px; opacity: 1; visibility: visible; translate: 0; }
 nav { flex: none; display: flex; align-items: center; gap: 22px; }
 nav a { display: inline-block; padding: 8px 0; }
-nav .cta { background: var(--yellow); color: var(--on-yellow); font-weight: 700; padding: 8px 18px; text-decoration: none; }
-nav .cta:hover { background: #ffe45c; }
+.cta { background: var(--yellow); color: var(--on-yellow); font-weight: 700; padding: 8px 18px; text-decoration: none; }
+.cta:hover { background: #ffe45c; }
 
+/* Hangs from the nav, in line with its right edge. */
 .copied {
-  position: fixed;
-  top: calc(var(--bar) + 10px);
-  right: 16px;
-  z-index: 10;
-  max-width: calc(100% - 32px);
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
   background: var(--yellow);
   color: var(--on-yellow);
   font-weight: 700;
@@ -94,84 +93,32 @@ nav .cta:hover { background: #ffe45c; }
 footer {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 24px;
+  align-items: center;
+  gap: 8px 24px;
   margin-top: 48px;
   padding-top: 12px;
   border-top: 3px solid var(--rule);
 }
-footer a { padding: 8px 0; }
+footer a:not(.cta) { padding: 8px 0; }
 
-/* The Mode control */
+/* The Mode picker */
 :root[data-mode='light'] { color-scheme: light; }
 :root[data-mode='dark'] { color-scheme: dark; }
-.mode { position: relative; display: flex; font-size: 14px; line-height: 1.4; }
-.track { position: relative; z-index: 1; display: flex; padding: 2px; background: var(--bg); border: 1px solid var(--ink); border-radius: 999px; }
+.mode { font-size: 14px; line-height: 1.4; }
+.track { background: var(--bg); color: var(--ink); border: 1px solid var(--ink); }
 .track label { position: relative; display: flex; cursor: pointer; }
 .track input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.track span { padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
-.track input:checked + span { background: var(--ink); color: var(--bg); }
 .track input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 3px; }
 
-/* The edges of other Modes. A Makeover colors its edge and menu row with --mode-bg, --mode-edge and --mode-ink. */
-.mode [data-makeover] { --mode-bg: var(--bg); --mode-edge: var(--ink); --mode-ink: var(--ink); }
-.more { position: relative; z-index: 0; width: 38px; padding: 0; border: 0; background: none; cursor: pointer; }
-.more i {
-  position: absolute;
-  top: 3px;
-  bottom: 3px;
-  right: 38px;
-  width: 30px;
-  border: 2px solid var(--mode-edge);
-  border-radius: 999px;
-  background: var(--mode-bg);
-  transition: translate 0.35s cubic-bezier(0.3, 1.7, 0.5, 1);
+@media (min-width: 720px) {
+  .round { display: none; }
+  /* Always shown, so none of a popover's own placing. */
+  .track { position: static; display: flex; margin: 0; padding: 2px; border-radius: 999px; overflow: visible; }
+  .track span { padding: 5px 10px; border-radius: 999px; }
+  .track input:checked + span { background: var(--ink); color: var(--bg); }
 }
-/* At rest they're behind the control. */
-.more i:nth-child(1) { --n: 1; z-index: 3; }
-.more i:nth-child(2) { --n: 2; z-index: 2; }
-.more i:nth-child(3) { --n: 3; z-index: 1; }
-@media (hover: none) {
-  .more i { translate: calc(var(--n) * 4px); }
-}
-.mode:is(:hover, .open, :has(:focus-visible)) .more i { translate: calc(var(--n) * 11px); }
 
-/* The menu hangs from the nav, above the page. Its padding keeps a mouse's path to it unbroken. */
-.drop { position: absolute; z-index: 2; top: 100%; right: 0; width: 200px; padding-top: 8px; }
-[role='menu'] {
-  display: grid;
-  gap: 6px;
-  max-height: calc(100dvh - var(--bar) - 16px);
-  overflow-y: auto;
-  padding: 8px;
-  background: var(--bg);
-  border: 1px solid var(--ink);
-  border-radius: 16px;
-  box-shadow: 0 8px 28px #0005;
-}
-[role='menuitemradio'] {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 2px solid var(--mode-edge, var(--rule));
-  border-radius: 10px;
-  background: var(--mode-bg, var(--bg));
-  color: var(--mode-ink, var(--ink));
-  font: inherit;
-  font-size: 15px;
-  font-weight: 650;
-  cursor: pointer;
-}
-[role='menuitemradio'][aria-checked='true']::after { content: '\2713' / ''; }
-[role='menuitemradio'].base, .round { display: none; }
-
-/* A phone gets one round button, which opens all the Modes. */
 @media (max-width: 719px) {
-  .track, .more { display: none; }
-  /* The button isn't at the edge of the screen, so the menu hangs from the nav's end instead. */
-  .mode { position: static; }
-  [role='menuitemradio'].base { display: flex; }
   .round {
     display: block;
     width: 36px;
@@ -182,6 +129,10 @@ footer a { padding: 8px 0; }
     background: linear-gradient(90deg, var(--bg) 50%, var(--ink) 50%);
     cursor: pointer;
   }
+  .track { inset: calc(var(--bar) + 8px) 24px auto auto; width: 200px; margin: 0; padding: 8px; border-radius: 16px; box-shadow: 0 8px 28px #0005; }
+  .track:popover-open { display: grid; gap: 6px; }
+  .track span { display: flex; flex: 1; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 14px; border: 2px solid var(--rule); border-radius: 10px; font-size: 15px; font-weight: 650; }
+  .track input:checked + span::after { content: '\2713' / ''; }
 }
 
 /* Home page */
@@ -215,16 +166,8 @@ main > h1 { margin-bottom: 18px; }
 .list h2 { font-size: 25px; font-weight: 800; margin-bottom: 4px; }
 .lost p { margin-top: 14px; }
 
-/* Video: the still frame, which is never cropped, then the video at the same size. */
-.player { margin-bottom: 16px; }
-.player > * { display: block; position: relative; width: 100%; padding: 0; border: 0; background: #000; cursor: pointer; }
-.player img, .player video { display: block; width: 100%; height: auto; }
-.play, .length { position: absolute; }
-.play { inset: 0; margin: auto; width: 72px; height: 72px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 0 2px var(--on-yellow); }
-.play::after { content: ''; position: absolute; top: 22px; left: 28px; border-block: 14px solid transparent; border-left: 22px solid var(--on-yellow); }
-.length { right: 8px; bottom: 8px; padding: 1px 7px; background: #111; color: #fff; font: 700 15px/1.55 var(--font); }
-.player > :hover .play { scale: 1.08; }
-.post .player { margin: 20px 0 0; }
+video { display: block; width: 100%; aspect-ratio: auto 16 / 9; margin-bottom: 16px; background: #000; }
+.post video { margin: 20px 0 0; }
 
 /* About 66 characters a line. */
 .body { max-width: 29em; margin-top: 24px; }
@@ -270,6 +213,7 @@ main > h1 { margin-bottom: 18px; }
 
 @media (max-width: 420px) {
   .wrap { padding-inline: 16px; }
+  .track { right: 16px; }
   .top, nav { gap: 8px; }
   nav, .who { font-size: 14px; }
   nav .cta { padding: 8px 10px; }
@@ -283,7 +227,7 @@ main > h1 { margin-bottom: 18px; }
 /* Paper gets plain black on white. */
 @media print {
   :root, :root[data-mode] { color-scheme: light; --bg: #fff; --ink: #000; --dim: #000; --rule: #000; }
-  .top, .copied, .play { display: none; }
+  .top, .copied, video { display: none; }
   .wrap { padding: 0; }
   *, *::before, *::after { background: #fff !important; color: #000 !important; box-shadow: none !important; }
   .body pre { white-space: pre-wrap; border-color: #000; }

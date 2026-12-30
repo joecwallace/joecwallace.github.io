@@ -1,10 +1,11 @@
-# Tests run on every push and pull request. The real build and publishing are off until the repository
+# Tests run once per push: on pull requests, and on main. The real build and publishing are off until the repository
 # variable PUBLISH_SITE is set to "true" (Settings > Secrets and variables > Actions > Variables).
 # Publishing also needs the Pages source set to GitHub Actions.
 name: Site
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -25,7 +26,7 @@ jobs:
           cache: npm
       # Dev packages are left out: one of them can't be downloaded without a login.
       - run: npm ci --omit=dev
-      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npx playwright install --with-deps --only-shell chromium
       - run: npm test
 
   build:

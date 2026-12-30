@@ -1,0 +1,118 @@
+// Picking a Mode, and the menu. The page already shows the saved Mode: see ModeHead and ModeControl.
+const control = document.querySelector('.mode');
+const root = document.documentElement;
+const more = control.querySelector('.more');
+const round = control.querySelector('.round');
+const drop = control.querySelector('.drop');
+const menu = drop.querySelector('[role="menu"]');
+const openers = [more, round].filter(Boolean);
+
+function store(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // No storage: the Mode lasts as long as the page.
+  }
+}
+
+function pick(mode) {
+  root.dataset.mode = mode;
+  store('mode', mode);
+  if (control.querySelector(`[role="menu"] [data-makeover="${mode}"]`)) {
+    root.dataset.makeover = mode;
+    store('makeover', mode);
+  }
+  control.sync();
+}
+
+/** The elements that are on screen: a phone and a wide screen show different ones. */
+const shown = (selector) => [...control.querySelectorAll(selector)].filter((el) => el.offsetParent);
+
+/** Where a key moves to in a list of `length`, from `i`. Nothing for other keys. */
+const move = (key, i, length) =>
+  ({ ArrowDown: (i + 1) % length, ArrowUp: (i + length - 1) % length, Home: 0, End: length - 1 })[key];
+
+// The button that opened the menu, to return focus to.
+let openedBy;
+
+// A menu opened by hovering closes when the mouse leaves, after a moment to forgive a slip.
+let byHover = false;
+let closing;
+
+function open(on, { from, hover = false } = {}) {
+  clearTimeout(closing);
+  byHover = on && hover;
+  control.classList.toggle('open', on);
+  drop.hidden = !on;
+  if (from) openedBy = from;
+  if (from) menu.setAttribute('aria-label', from === round ? 'Mode' : 'More Modes');
+  for (const opener of openers) opener.setAttribute('aria-expanded', on && opener === from);
+}
+
+control.addEventListener('change', (event) => pick(event.target.value));
+more?.addEventListener('pointerenter', (event) => {
+  if (event.pointerType === 'mouse' && drop.hidden) open(true, { from: more, hover: true });
+});
+control.addEventListener('pointerenter', () => clearTimeout(closing));
+control.addEventListener('pointerleave', (event) => {
+  if (event.pointerType === 'mouse' && byHover) closing = setTimeout(() => open(false), 300);
+});
+/** Puts focus in the open menu: on the current Mode if it's there, else the first. Or on the last. */
+function enter({ last = false } = {}) {
+  const items = shown('[role="menuitemradio"]');
+  (last ? items.at(-1) : (items.find((item) => item.dataset.value === root.dataset.mode) ?? items[0])).focus();
+}
+
+for (const opener of openers) {
+  opener.addEventListener('click', (event) => {
+    // Clicking what hovering just opened keeps it open.
+    if (byHover) byHover = false;
+    else open(drop.hidden, { from: opener });
+    // No click count means the keyboard, or a screen reader.
+    if (!drop.hidden && !event.detail) enter();
+  });
+  opener.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    open(true, { from: opener });
+    enter({ last: event.key === 'ArrowUp' });
+  });
+}
+
+menu.addEventListener('keydown', (event) => {
+  const items = shown('[role="menuitemradio"]');
+  const next = move(event.key, items.indexOf(document.activeElement), items.length);
+  if (next !== undefined) {
+    event.preventDefault();
+    items[next].focus();
+  } else if (event.key === 'Tab') {
+    // Focus goes back first, so Tab carries on from the control.
+    openedBy.focus();
+    open(false);
+  }
+});
+
+// The radio group moves with the arrow keys by itself, but not with Home and End.
+control.querySelector('.track').addEventListener('keydown', (event) => {
+  if (event.key !== 'Home' && event.key !== 'End') return;
+  event.preventDefault();
+  const radios = shown('.track input');
+  radios[move(event.key, 0, radios.length)].click();
+  radios[move(event.key, 0, radios.length)].focus();
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || drop.hidden) return;
+  if (control.contains(document.activeElement)) openedBy.focus();
+  open(false);
+});
+document.addEventListener('pointerdown', (event) => {
+  if (!control.contains(event.target)) open(false);
+});
+drop.addEventListener('click', (event) => {
+  const item = event.target.closest('[role="menuitemradio"]');
+  if (!item) return;
+  pick(item.dataset.value);
+  (openedBy === round ? round : control.querySelector('.track input:checked')).focus();
+  open(false);
+});

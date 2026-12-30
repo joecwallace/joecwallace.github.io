@@ -27,6 +27,7 @@ body {
 
 h1, h2, h3, p, ul { margin: 0; padding: 0; }
 ul { list-style: none; }
+[hidden] { display: none !important; }
 h1, h2, h3 { line-height: 1.15; text-wrap: balance; }
 img, video { max-width: 100%; height: auto; }
 a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
@@ -99,6 +100,89 @@ footer {
   border-top: 3px solid var(--rule);
 }
 footer a { padding: 8px 0; }
+
+/* The Mode control */
+:root[data-mode='light'] { color-scheme: light; }
+:root[data-mode='dark'] { color-scheme: dark; }
+.mode { position: relative; display: flex; font-size: 14px; line-height: 1.4; }
+.track { position: relative; z-index: 1; display: flex; padding: 2px; background: var(--bg); border: 1px solid var(--ink); border-radius: 999px; }
+.track label { position: relative; display: flex; cursor: pointer; }
+.track input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.track span { padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+.track input:checked + span { background: var(--ink); color: var(--bg); }
+.track input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* The edges of other Modes. A Makeover colors its edge and menu row with --mode-bg, --mode-edge and --mode-ink. */
+.mode [data-makeover] { --mode-bg: var(--bg); --mode-edge: var(--ink); --mode-ink: var(--ink); }
+.more { position: relative; z-index: 0; width: 38px; padding: 0; border: 0; background: none; cursor: pointer; }
+.more i {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  right: 38px;
+  width: 30px;
+  border: 2px solid var(--mode-edge);
+  border-radius: 999px;
+  background: var(--mode-bg);
+  transition: translate 0.35s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+/* At rest they're behind the control. */
+.more i:nth-child(1) { --n: 1; z-index: 3; }
+.more i:nth-child(2) { --n: 2; z-index: 2; }
+.more i:nth-child(3) { --n: 3; z-index: 1; }
+@media (hover: none) {
+  .more i { translate: calc(var(--n) * 4px); }
+}
+.mode:is(:hover, .open, :has(:focus-visible)) .more i { translate: calc(var(--n) * 11px); }
+
+/* The menu hangs from the nav, above the page. Its padding keeps a mouse's path to it unbroken. */
+.drop { position: absolute; z-index: 2; top: 100%; right: 0; width: 200px; padding-top: 8px; }
+[role='menu'] {
+  display: grid;
+  gap: 6px;
+  max-height: calc(100dvh - var(--bar) - 16px);
+  overflow-y: auto;
+  padding: 8px;
+  background: var(--bg);
+  border: 1px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 8px 28px #0005;
+}
+[role='menuitemradio'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--mode-edge, var(--rule));
+  border-radius: 10px;
+  background: var(--mode-bg, var(--bg));
+  color: var(--mode-ink, var(--ink));
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+}
+[role='menuitemradio'][aria-checked='true']::after { content: '\2713' / ''; }
+[role='menuitemradio'].base, .round { display: none; }
+
+/* A phone gets one round button, which opens all the Modes. */
+@media (max-width: 719px) {
+  .track, .more { display: none; }
+  /* The button isn't at the edge of the screen, so the menu hangs from the nav's end instead. */
+  .mode { position: static; }
+  [role='menuitemradio'].base { display: flex; }
+  .round {
+    display: block;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: linear-gradient(90deg, var(--bg) 50%, var(--ink) 50%);
+    cursor: pointer;
+  }
+}
 
 /* Home page */
 .intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px 40px; padding: 30px 0 34px; }
@@ -182,7 +266,7 @@ main > h1 { margin-bottom: 18px; }
 
 /* Paper gets plain black on white. */
 @media print {
-  :root { color-scheme: light; --bg: #fff; --ink: #000; --dim: #000; --rule: #000; }
+  :root, :root[data-mode] { color-scheme: light; --bg: #fff; --ink: #000; --dim: #000; --rule: #000; }
   .top, .copied { display: none; }
   .wrap { padding: 0; }
   *, *::before, *::after { background: #fff !important; color: #000 !important; box-shadow: none !important; }

@@ -9,4 +9,9 @@ export const BASE_MODES = [
  * The Makeovers, in menu order, as `{ id, name }`. The id is the page's `data-mode`, and `data-makeover` on the
  * Makeover's menu row and edge. Tests stand in their own list with SITE_MAKEOVERS.
  */
-export const MAKEOVERS = process.env.SITE_MAKEOVERS ? JSON.parse(process.env.SITE_MAKEOVERS) : [];
+export const MAKEOVERS = process.env.SITE_MAKEOVERS ? JSON.parse(process.env.SITE_MAKEOVERS) : [
+      { id: 'terminal', name: 'Terminal' },
+      { id: 'desktop', name: 'Desktop' },
+      { id: 'transit', name: 'Transit' },
+      { id: 'arcade', name: 'Arcade' },
+    ];

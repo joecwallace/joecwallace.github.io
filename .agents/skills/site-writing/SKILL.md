@@ -16,7 +16,7 @@ STASH="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.pr
 
 This gives the same folder from every worktree. If it's missing, stop and tell Joe. Read its `README.md`, which says what each file holds, who writes it, and when a piece is **cleared**. Then read `always-fine.md` and `never.md`.
 
-In `draft.md` you may fill in the date, or save text Joe pastes in the chat, word for word.
+In `draft.md` you may fill in the date and a video's file names and running time, or save text Joe pastes in the chat, word for word.
 
 Whenever you've changed the stash, commit just the files you changed and push. Other sessions may be using it.
 
@@ -119,16 +119,22 @@ Clear only when Joe is here to answer. The answers have to be his own, given in 
 If there's a `cleared.md`, diff `draft.md` against it, compare each media file with its recorded checksum, and ask only about what changed. If the change affects no name, person or claim, show it and ask for a single yes. If it touches a part about someone under Readers, ask whether they need to see it again.
 
 1. **Names and people.** List every proper noun and every identifiable person, named or not: "my first landlord" is a person. Include the title, summary, links and alt text. Leave out names in `always-fine.md`. A name in `never.md` has to come out before the piece can be cleared. Ask Joe about each of the rest. This is done when every one has his answer in `clearance.md`.
-2. **Media.** Open every image and ask about any name, face or screen you see in it. For video, ask Joe to confirm he has watched the final cut for names, tabs and notifications. Record each file with its `shasum -a 256`: a changed file has to be cleared again.
-3. **Readers.** While anyone under Readers is waiting, the piece can't be cleared. Joe contacts them himself and tells you when they're fine with it.
+2. **Media.** Open every image and ask about any name, face or screen you see in it. For video, ask Joe to confirm he has watched the final cut for names, tabs and notifications. Record each file in a table row under Media, with `media/<file>` and its `shasum -a 256`, which the commit check reads: a changed file has to be cleared again.
+3. **Readers.** While anyone under Readers is waiting, the piece can't be cleared. Joe contacts them himself and tells you when they're fine with it. The line for someone still waiting says `waiting`: take the word out once they're fine, as the commit check looks for it.
 4. **The exact text.** Show Joe the full text, or the full diff if it was cleared before, and ask whether he clears it. On his yes, copy `draft.md` to `cleared.md`, confirm the two match with `cmp`, and add the date and what he cleared to `clearance.md`.
 
 `clearance.md` has these sections, each added when first needed: Names and people, Media, Readers, Cleared.
 
 ## Publish
 
-Clearing doesn't publish. When Joe asks for the piece to go into the site:
+Clearing doesn't publish. The site's prose folder is `content/prose/`, and a commit check compares everything in it with the stash (`scripts/prose-check.sh`). When Joe asks for the piece to go into the site:
 
-1. Check that the site has a prose folder, and a commit check that compares it with the cleared copy. If either is missing, stop and tell Joe: the piece stays in the stash.
-2. Check that the piece is still cleared, then copy the text and media in unchanged.
+1. Check that the check is installed: `grep 'prose check' "$(git rev-parse --git-common-dir)/hooks/pre-commit"`. If it isn't, or the site has no prose folder, stop and tell Joe: the piece stays in the stash.
+2. Check that the piece is still cleared, then copy the text and media in unchanged, and commit:
+
+   | In the piece's folder | For a post | For the introduction |
+   |---|---|---|
+   | `cleared.md` | `content/prose/posts/<folder>.md` | `content/prose/introduction.md` |
+   | `media/<file>` | `content/prose/posts/<folder>/<file>` | `content/prose/introduction/<file>` |
+
 3. Push to `main` only when Joe says so. That puts it live.

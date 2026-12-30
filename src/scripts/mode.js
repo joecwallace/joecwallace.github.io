@@ -6,6 +6,7 @@ const round = control.querySelector('.round');
 const drop = control.querySelector('.drop');
 const menu = drop.querySelector('[role="menu"]');
 const openers = [more, round].filter(Boolean);
+const track = control.querySelector('.track');
 
 function store(key, value) {
   try {
@@ -15,6 +16,18 @@ function store(key, value) {
   }
 }
 
+// Arrow keys pick each radio they pass, so those picks are only announced once the keyboard is done.
+let browsing = false;
+let passing;
+
+/** Tells whoever is listening which Mode was picked: see analytics.js. */
+function announce(mode) {
+  passing = undefined;
+  document.dispatchEvent(new CustomEvent('modepick', { detail: { mode } }));
+}
+
+const endPass = () => passing && announce(passing);
+
 function pick(mode) {
   root.dataset.mode = mode;
   store('mode', mode);
@@ -23,6 +36,8 @@ function pick(mode) {
     store('makeover', mode);
   }
   control.sync();
+  if (browsing) passing = mode;
+  else announce(mode);
 }
 
 /** The elements that are on screen: a phone and a wide screen show different ones. */
@@ -92,8 +107,16 @@ menu.addEventListener('keydown', (event) => {
   }
 });
 
+track.addEventListener('keyup', () => (browsing = false));
+track.addEventListener('pointerdown', () => (browsing = false));
+track.addEventListener('focusout', (event) => {
+  if (!track.contains(event.relatedTarget)) endPass();
+});
+addEventListener('pagehide', endPass);
+
 // The radio group moves with the arrow keys by itself, but not with Home and End.
-control.querySelector('.track').addEventListener('keydown', (event) => {
+track.addEventListener('keydown', (event) => {
+  browsing = /^(Arrow|Home$|End$)/.test(event.key);
   if (event.key !== 'Home' && event.key !== 'End') return;
   event.preventDefault();
   const radios = shown('.track input');

@@ -62,6 +62,25 @@ test('a Post reads comfortably: 16px or more, lines near 66 characters, no sidew
   }
 });
 
+test('a bulleted list in a Post has bullets and an indent, nested ones too, in every Mode', async ({ page }) => {
+  await page.goto(address('full', `/posts/${lead.name}/`));
+  for (const mode of ['auto', 'terminal', 'desktop', 'transit', 'arcade']) {
+    await page.evaluate((mode) => localStorage.setItem('mode', mode), mode);
+    await page.reload();
+    const main = page.getByRole('main');
+    const left = (locator) => locator.evaluate((el) => el.getBoundingClientRect().left);
+    const marker = (locator) => locator.evaluate((el) => getComputedStyle(el).listStyleType);
+    const text = main.getByText('A made-up paragraph.');
+    const item = main.getByRole('listitem').filter({ hasText: 'Another made-up list item' });
+    const nested = main.getByRole('listitem').filter({ hasText: /^\s*A made-up nested item\s*$/ });
+    expect(await marker(item), mode).not.toBe('none');
+    expect(await marker(nested), mode).not.toBe('none');
+    // Room for the bullet, inside the text's edge, and more for the nested one.
+    expect((await left(item)) - (await left(text)), mode).toBeGreaterThanOrEqual(16);
+    expect((await left(nested)) - (await left(item)), mode).toBeGreaterThanOrEqual(16);
+  }
+});
+
 // Every piece of text on the page against the background behind it.
 const lowestContrast = () => {
   const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true });

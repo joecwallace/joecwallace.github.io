@@ -229,6 +229,8 @@ main > h1 { margin-bottom: 18px; }
 /* About 66 characters a line. */
 .body { max-width: 29em; margin-top: 24px; }
 .body > * { margin: 0 0 1.1em; }
+/* The reset above is for the lists the site lays out itself: a Post's own keep their bullets. */
+.body ul { list-style: revert; padding-left: 1.5em; }
 .body h2 { font-size: 26px; font-weight: 800; margin-top: 1.6em; }
 .body h3 { font-size: 21px; font-weight: 800; margin-top: 1.4em; }
 .body pre { overflow-x: auto; padding: 16px; border: 1px solid var(--dim); font-size: 16px; line-height: 1.5; }

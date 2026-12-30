@@ -10,13 +10,23 @@ export const daysAgo = (days) => new Date(Date.now() - days * 864e5).toISOString
 
 const NAMES = ['alpha', 'bravo', 'charlie', 'delta'];
 
-/** Posts that can be featured. The first one is the Lead Post. */
+/** A Post's video, as its front matter has it. The files are in the Post's media folder. */
+export const VIDEO = { file: 'video.mp4', still: 'still.jpg', captions: 'captions.vtt', runningTime: '0:03' };
+
+export const CAPTIONS = `WEBVTT
+
+00:00.000 --> 00:03.000
+A made-up caption.
+`;
+
+/** Posts that can be featured. The first one is the Lead Post. It and the second have a video. */
 export const featuredPosts = (count) =>
   NAMES.slice(0, count).map((name, i) => ({
     name: `made-up-${name}`,
     title: `Made-up featured post ${name}`,
     date: daysAgo(400 + i),
     summary: `A made-up summary of the ${name} post, long enough to run to a second line on a phone.`,
+    ...(i < 2 && { video: VIDEO }),
   }));
 
 /** Posts that aren't featured, newest first. */
@@ -50,6 +60,13 @@ const frontMatter = (fields) =>
     .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
     .join('\n')}\n---\n`;
 
+function writeVideo(media) {
+  mkdirSync(media, { recursive: true });
+  copyFileSync(asset('video.mp4'), join(media, VIDEO.file));
+  copyFileSync(asset('still.jpg'), join(media, VIDEO.still));
+  writeFileSync(join(media, VIDEO.captions), CAPTIONS);
+}
+
 /**
  * Writes a content folder: featured.yml and prose/.
  * `featured` and `writing` are lists of posts, as made above.
@@ -66,5 +83,6 @@ export function writeContent(dir, { featured = featuredPosts(4), writing = writi
   for (const { name, body, ...fields } of [...featured, ...writing]) {
     const text = body ?? (name === 'made-up-alpha' ? BODY : 'A made-up paragraph.\n');
     writeFileSync(join(prose, 'posts', `${name}.md`), `${frontMatter(fields)}\n${text}`);
+    if (fields.video) writeVideo(join(prose, 'posts', name));
   }
 }

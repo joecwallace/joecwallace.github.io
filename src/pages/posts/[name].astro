@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import VideoPlayer from '../../components/VideoPlayer.astro';
 import { content, type Post } from '../../content';
 import { fullDate } from '../../dates.mjs';
 import Base from '../../layouts/Base.astro';
@@ -17,7 +18,7 @@ const { Content } = await render(post.entry);
   <article class="post">
     <h1>{post.title}</h1>
     <time datetime={post.date}>{fullDate(post.date)}</time>
-    {/* A Post's video goes here. */}
+    {post.video && <VideoPlayer post={post} />}
     <div class="body"><Content /></div>
   </article>
 </Base>

@@ -33,7 +33,7 @@ async function feed(page, site = 'full') {
 test('the feed lists every Post, newest first, with title, date, Summary and link', async ({ page }) => {
   const { title, items } = await feed(page);
   expect(title).toBe('Joe C. Wallace, III');
-  expect(items).toEqual(all.map(({ name, ...post }) => ({ ...post, link: `${ORIGIN}/posts/${name}/` })));
+  expect(items).toEqual(all.map(({ name, video, ...post }) => ({ ...post, link: `${ORIGIN}/posts/${name}/` })));
 });
 
 test('the feed links to the addresses that the Posts page links to, and each one exists', async ({ page }) => {

@@ -26,7 +26,14 @@ export async function serve(dir) {
         file = join(file, 'index.html');
       }
       const body = await readFile(file);
-      response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(body);
+      const headers = { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'accept-ranges': 'bytes' };
+      // Parts of a file, which Safari insists on for video.
+      const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? '');
+      if (!range) return response.writeHead(200, headers).end(body);
+      const start = Number(range[1]);
+      const end = Math.min(range[2] ? Number(range[2]) : Infinity, body.length - 1);
+      headers['content-range'] = `bytes ${start}-${end}/${body.length}`;
+      response.writeHead(206, headers).end(body.subarray(start, end + 1));
     } catch {
       const body = await readFile(join(dir, '404.html'));
       response.writeHead(404, { 'content-type': TYPES['.html'] }).end(body);

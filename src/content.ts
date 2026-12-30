@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { parse } from 'yaml';
-import { CONTENT_DIR } from './site.mjs';
+import { CONTENT_DIR, INTRODUCTION_SENTENCE } from './site.mjs';
 
 export const PHOTO = join(CONTENT_DIR, 'prose', 'introduction', 'joe.jpg');
 
@@ -76,7 +76,12 @@ function checkFeatured(posts: Post[]): Post[] {
 async function load() {
   const [introduction] = await getCollection('introduction');
   const introductionFile = join(CONTENT_DIR, 'prose', 'introduction.md');
-  if (!read(introductionFile).trim()) stop(introductionFile, 'the introduction is empty');
+  const text = read(introductionFile);
+  if (!text.trim()) stop(introductionFile, 'the introduction is empty');
+  // Line breaks don't matter, as they don't show on the page.
+  if (!text.replace(/\s+/g, ' ').includes(INTRODUCTION_SENTENCE)) {
+    stop(introductionFile, `it no longer contains the sentence that describes the site: "${INTRODUCTION_SENTENCE}"`);
+  }
   if (!existsSync(resolve(PHOTO))) stop(PHOTO, 'the file is missing');
 
   const posts = (await getCollection('posts'))

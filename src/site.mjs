@@ -1,5 +1,13 @@
 /** How the site labels itself: nav, heading, browser tab and link preview. */
 export const NAME = 'Joe C. Wallace, III';
+/**
+ * The introduction's second sentence, word for word, as Joe cleared it (issue #7). It describes the
+ * home page in link previews, and the feed. The build stops if the introduction no longer has it.
+ */
+export const INTRODUCTION_SENTENCE =
+  'I lead engineering teams, teach them to thrive, and bring them to the forefront of practical AI - both in how they work and in the products they build.';
+/** The size of the picture that shows when a link is shared. */
+export const PREVIEW = { width: 1200, height: 630 };
 export { EMAIL } from './email.mjs';
 
 /** The content folder, from the project's root. Tests and previews point it at made-up content. */

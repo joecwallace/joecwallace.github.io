@@ -1,25 +1,44 @@
-<select class="mode" aria-label="Mode" hidden>
-  <option value="light">Light</option>
-  <option value="auto">Auto</option>
-  <option value="dark">Dark</option>
-</select>
+---
+// Light, Auto and Dark side by side. On a phone they're a menu behind one round button.
+const MODES = { light: 'Light', auto: 'Auto', dark: 'Dark' };
+---
 
-<script>
-  const picker = document.querySelector<HTMLSelectElement>('.mode')!;
-  const root = document.documentElement;
-  // Base.astro has already applied the saved Mode.
-  picker.value = root.dataset.mode!;
-  picker.hidden = false;
-  picker.addEventListener('change', () => {
-    root.dataset.mode = picker.value;
-    try {
-      localStorage.setItem('mode', picker.value);
-    } catch {
-      // No storage: the Mode lasts as long as the page.
-    }
-  });
-  // The Back button can bring back a page as it was, before a later pick.
-  addEventListener('pageshow', ({ persisted }) => {
-    if (persisted) root.dataset.mode = picker.value = localStorage.getItem('mode') ?? 'auto';
-  });
+<div class="mode" hidden>
+  <button class="round" type="button" popovertarget="modes"></button>
+  <div class="track" id="modes" popover role="radiogroup" aria-label="Mode">
+    {Object.entries(MODES).map(([value, name]) => (
+      <label><input type="radio" name="mode" value={value} /><span>{name}</span></label>
+    ))}
+  </div>
+</div>
+
+<!-- Runs as the page is read, so the control is right the first time it's drawn. -->
+<script is:inline>
+  {
+    const control = document.querySelector('.mode');
+    const track = control.querySelector('.track');
+    const show = (mode) => {
+      document.documentElement.dataset.mode = mode;
+      const radio = track.querySelector(`[value="${mode}"]`);
+      radio.checked = true;
+      control.querySelector('.round').setAttribute('aria-label', `Mode: ${radio.nextElementSibling.textContent}`);
+    };
+    // Base.astro has already applied the saved Mode.
+    show(document.documentElement.dataset.mode);
+    control.hidden = false;
+    track.addEventListener('change', ({ target }) => {
+      show(target.value);
+      try {
+        localStorage.setItem('mode', target.value);
+      } catch {
+        // No storage: the Mode lasts as long as the page.
+      }
+    });
+    // A tap picks and closes the menu. Arrow keys, which have no click count, leave it open.
+    track.addEventListener('click', ({ detail }) => detail && track.hidePopover());
+    // The Back button can bring back a page as it was, before a later pick.
+    addEventListener('pageshow', ({ persisted }) => {
+      if (persisted) show(localStorage.getItem('mode') ?? 'auto');
+    });
+  }
 </script>

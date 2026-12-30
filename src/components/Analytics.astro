@@ -35,8 +35,8 @@ const { POSTHOG_KEY: key, POSTHOG_HOST: host } = process.env;
             // `play` also fires after each pause: only the first counts.
             video.addEventListener('play', () => send('video played', { post: video.dataset.post }), { once: true });
           }
-          document.querySelector<HTMLSelectElement>('.mode')!.addEventListener('change', (event) =>
-            send('mode picked', { mode: (event.target as HTMLSelectElement).value }),
+          document.querySelector('.mode')!.addEventListener('change', (event) =>
+            send('mode picked', { mode: (event.target as HTMLInputElement).value }),
           );
         }
       </script>

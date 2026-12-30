@@ -6,7 +6,7 @@ const POST = '/posts/made-up-video/';
 
 test('the real site builds, and its introduction has the sentence that describes the site', async ({ page }) => {
   await page.goto('http://localhost:4402/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(NAME);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nice to see you');
   await expect(page.getByRole('main')).toContainText(INTRODUCTION_SENTENCE);
 });
 
@@ -50,21 +50,33 @@ test('a video plays, with captions', async ({ page }) => {
 
 test('the Mode changes the colors, and lasts', async ({ page }) => {
   await page.goto('/');
-  const mode = page.getByRole('combobox', { name: 'Mode' });
-  await expect(mode).toHaveValue('auto');
+  const mode = (name) => page.getByRole('radio', { name });
+  await expect(mode('Auto')).toBeChecked();
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  await mode.selectOption('Dark');
+  await mode('Dark').click();
   await page.goto('/posts/');
-  await expect(mode).toHaveValue('dark');
+  await expect(mode('Dark')).toBeChecked();
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(19, 19, 19)');
+
+  // On a phone they're in a menu.
+  await page.setViewportSize({ width: 390, height: 700 });
+  await expect(mode('Light')).toBeHidden();
+  await page.getByRole('button', { name: 'Mode: Dark' }).click();
+  await mode('Light').click();
+  await expect(mode('Light')).toBeHidden();
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });
 
 test('Contact copies the address', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/');
-  await page.getByRole('link', { name: 'Contact' }).click();
-  await expect(page.getByRole('status')).toHaveText('Copied joe@joecwallace.com');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('joe@joecwallace.com');
+  for (const place of ['banner', 'contentinfo']) {
+    await page.goto('/');
+    await page.evaluate(() => navigator.clipboard.writeText(''));
+    await page.getByRole(place).getByRole('link', { name: 'Contact' }).click();
+    await expect(page.getByRole('status')).toHaveText('Copied joe@joecwallace.com');
+    await expect(page.getByRole('status')).toBeInViewport();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('joe@joecwallace.com');
+  }
 });
 
 test('every page fits a small phone, with no sideways scrolling', async ({ page }) => {
@@ -109,7 +121,7 @@ test('analytics count visits, videos and Modes on the published site only, witho
 
   await page.goto(published);
   await page.locator('video').evaluate((video) => video.dispatchEvent(new Event('play')));
-  await page.getByRole('combobox', { name: 'Mode' }).selectOption('Dark');
+  await page.getByRole('radio', { name: 'Dark' }).click();
   const named = (name) => sent.filter(({ event }) => event === name).map(({ properties }) => properties);
   await expect.poll(() => named('$pageview').length, { timeout: 10_000 }).toBe(1);
   await expect.poll(() => named('video played').map(({ post }) => post), { timeout: 10_000 }).toEqual(['made-up-video']);

@@ -75,15 +75,14 @@ time { display: block; color: var(--dim); font-size: 15px; }
 .scrolled .mini { width: 46px; margin-right: 12px; opacity: 1; visibility: visible; translate: 0; }
 nav { flex: none; display: flex; align-items: center; gap: 22px; }
 nav a { display: inline-block; padding: 8px 0; }
-nav .cta { background: var(--yellow); color: var(--on-yellow); font-weight: 700; padding: 8px 18px; text-decoration: none; }
-nav .cta:hover { background: #ffe45c; }
+.cta { background: var(--yellow); color: var(--on-yellow); font-weight: 700; padding: 8px 18px; text-decoration: none; }
+.cta:hover { background: #ffe45c; }
 
+/* Hangs from the nav, in line with its right edge. */
 .copied {
-  position: fixed;
-  top: calc(var(--bar) + 10px);
-  right: 16px;
-  z-index: 10;
-  max-width: calc(100% - 32px);
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
   background: var(--yellow);
   color: var(--on-yellow);
   font-weight: 700;
@@ -94,18 +93,47 @@ nav .cta:hover { background: #ffe45c; }
 footer {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 24px;
+  align-items: center;
+  gap: 8px 24px;
   margin-top: 48px;
   padding-top: 12px;
   border-top: 3px solid var(--rule);
 }
-footer a { padding: 8px 0; }
+footer a:not(.cta) { padding: 8px 0; }
 
-/* The Mode picker: a pill, or on a phone one round button. */
+/* The Mode picker */
 :root[data-mode='light'] { color-scheme: light; }
 :root[data-mode='dark'] { color-scheme: dark; }
-.mode { appearance: none; padding: 5px 12px; border: 1px solid var(--ink); border-radius: 999px; background: var(--bg); color: var(--ink); font: 14px/1.4 var(--font); cursor: pointer; }
-.mode option { background: var(--bg); color: var(--ink); }
+.mode { font-size: 14px; line-height: 1.4; }
+.track { background: var(--bg); color: var(--ink); border: 1px solid var(--ink); }
+.track label { position: relative; display: flex; cursor: pointer; }
+.track input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.track input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+@media (min-width: 720px) {
+  .round { display: none; }
+  /* Always shown, so none of a popover's own placing. */
+  .track { position: static; display: flex; margin: 0; padding: 2px; border-radius: 999px; overflow: visible; }
+  .track span { padding: 5px 10px; border-radius: 999px; }
+  .track input:checked + span { background: var(--ink); color: var(--bg); }
+}
+
+@media (max-width: 719px) {
+  .round {
+    display: block;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: linear-gradient(90deg, var(--bg) 50%, var(--ink) 50%);
+    cursor: pointer;
+  }
+  .track { inset: calc(var(--bar) + 8px) 24px auto auto; width: 200px; margin: 0; padding: 8px; border-radius: 16px; box-shadow: 0 8px 28px #0005; }
+  .track:popover-open { display: grid; gap: 6px; }
+  .track span { display: flex; flex: 1; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 14px; border: 2px solid var(--rule); border-radius: 10px; font-size: 15px; font-weight: 650; }
+  .track input:checked + span::after { content: '\2713' / ''; }
+}
 
 /* Home page */
 .intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px 40px; padding: 30px 0 34px; }
@@ -178,7 +206,6 @@ video { display: block; width: 100%; aspect-ratio: auto 16 / 9; margin-bottom: 1
   nav { font-size: 17px; }
   nav .cta { padding: 8px 12px; }
   .who { font-size: 16px; }
-  .mode { width: 36px; height: 36px; padding: 0; border-width: 2px; background: linear-gradient(90deg, var(--bg) 50%, var(--ink) 50%); color: transparent; }
   /* The small photo takes the name's place. The name stays for screen readers. */
   .scrolled .mini { margin-right: 0; }
   .scrolled .who .mini + span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -186,6 +213,7 @@ video { display: block; width: 100%; aspect-ratio: auto 16 / 9; margin-bottom: 1
 
 @media (max-width: 420px) {
   .wrap { padding-inline: 16px; }
+  .track { right: 16px; }
   .top, nav { gap: 8px; }
   nav, .who { font-size: 14px; }
   nav .cta { padding: 8px 10px; }

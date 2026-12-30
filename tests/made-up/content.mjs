@@ -40,9 +40,24 @@ export const writingPosts = (ages = [5, 12, 20, 33, 41, 55, 70]) =>
 
 export const BODY = `A made-up paragraph. It has "straight quotes" - and a spaced hyphen - which stay as typed.
 
+This made-up paragraph is long on purpose, so that it runs to several lines at any width and the tests can count how many characters fit on each one. It goes on about nothing in particular, with ordinary short words, until there is plenty of it to measure and to read.
+
 ## A made-up section
 
 ![A made-up diagram of two boxes](made-up-alpha/diagram.png)
+
+### A made-up smaller heading
+
+A [made-up link](https://example.com/) and some \`inline code\` sit in this one.
+
+> A made-up quotation.
+
+- A made-up list item
+- Another made-up list item
+
+| Made-up column | Another made-up column |
+| --- | --- |
+| A made-up cell | 42 |
 
 \`\`\`js
 // A made-up comment

@@ -210,6 +210,7 @@ main > h1 { margin-bottom: 18px; }
 .subscribe { margin: -8px 0 18px; }
 .subscribe a { display: inline-block; padding: 4px 0; }
 .post h1 { font-size: clamp(30px, 5vw, 48px); margin-bottom: 6px; }
+.post time { font-size: 16px; }
 .list li { border-top: 3px solid var(--rule); padding: 14px 0 24px; }
 .list h2 { font-size: 25px; font-weight: 800; margin-bottom: 4px; }
 .lost p { margin-top: 14px; }
@@ -230,8 +231,8 @@ main > h1 { margin-bottom: 18px; }
 .body > * { margin: 0 0 1.1em; }
 .body h2 { font-size: 26px; font-weight: 800; margin-top: 1.6em; }
 .body h3 { font-size: 21px; font-weight: 800; margin-top: 1.4em; }
-.body pre { overflow-x: auto; padding: 16px; border: 1px solid var(--dim); font-size: 15px; line-height: 1.5; }
-.body code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+.body pre { overflow-x: auto; padding: 16px; border: 1px solid var(--dim); font-size: 16px; line-height: 1.5; }
+.body code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: max(16px, 0.9em); }
 .body pre code { font-size: 1em; }
 .body blockquote { border-left: 6px solid var(--yellow); padding-left: 16px; }
 .body table { display: block; overflow-x: auto; border-collapse: collapse; }

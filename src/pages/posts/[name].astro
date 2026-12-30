@@ -14,7 +14,7 @@ const { post } = Astro.props as { post: Post };
 const { Content } = await render(post.entry);
 ---
 
-<Base title={post.title}>
+<Base title={post.title} description={post.summary} type="article">
   <article class="post">
     <h1>{post.title}</h1>
     <time datetime={post.date}>{fullDate(post.date)}</time>

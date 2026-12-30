@@ -50,7 +50,9 @@ const answer = (question) => \`\${question}: \${6 * 7}\`;
 \`\`\`
 `;
 
-export const INTRODUCTION = `Made-up introduction, first sentence. The second made-up sentence says what this person does. A third one invites you to look around.
+// The second sentence is the real one, which is Cleared and public: the build insists on it.
+export const INTRODUCTION = `Made-up introduction, first sentence. I lead engineering teams, teach them to thrive, and bring
+them to the forefront of practical AI - both in how they work and in the products they build. A third one invites you to look around.
 `;
 
 const frontMatter = (fields) =>

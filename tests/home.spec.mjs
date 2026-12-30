@@ -8,7 +8,7 @@ test('the home page introduces Joe by name, with a photo', async ({ page }) => {
   await page.goto(address('full'));
   await expect(page).toHaveTitle(NAME);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(NAME);
-  await expect(page.getByRole('main')).toContainText('The second made-up sentence says what this person does.');
+  await expect(page.getByRole('main')).toContainText('A third one invites you to look around.');
   const photo = page.getByRole('main').getByRole('img', { name: NAME });
   await expect(photo).toBeVisible();
   expect(await photo.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);

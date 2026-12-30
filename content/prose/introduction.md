@@ -1,0 +1,1 @@
+Hi, I'm Joe. I lead engineering teams, teach them to thrive, and bring them to the forefront of practical AI - both in how they work and in the products they build. On this site, I write about ideas you can try out in your own engineering or leadership practice. Have a look around, and please reach out to me if you want to chat.

@@ -7,7 +7,8 @@ export const SITES = {
   full: {},
   one: { featured: featuredPosts(1) },
   two: { featured: featuredPosts(2) },
-  three: { featured: featuredPosts(3) },
+  // Its Lead Post has no video.
+  three: { featured: featuredPosts(3).map(({ video, ...post }, i) => (i === 1 ? { ...post, video } : post)) },
   stale: { writing: writingPosts([120, 200]) },
   empty: { writing: [] },
   // `env` goes to the build. Makeovers are listed here so the sites don't depend on which ones ship.

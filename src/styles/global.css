@@ -128,6 +128,17 @@ main > h1 { margin-bottom: 18px; }
 .list h2 { font-size: 25px; font-weight: 800; margin-bottom: 4px; }
 .lost p { margin-top: 14px; }
 
+/* Video: the still frame, which is never cropped, then the video at the same size. */
+.player { margin-bottom: 16px; }
+.player > * { display: block; position: relative; width: 100%; padding: 0; border: 0; background: #000; cursor: pointer; }
+.player img, .player video { display: block; width: 100%; height: auto; }
+.play, .length { position: absolute; }
+.play { inset: 0; margin: auto; width: 72px; height: 72px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 0 2px var(--on-yellow); }
+.play::after { content: ''; position: absolute; top: 22px; left: 28px; border-block: 14px solid transparent; border-left: 22px solid var(--on-yellow); }
+.length { right: 8px; bottom: 8px; padding: 1px 7px; background: #111; color: #fff; font: 700 15px/1.55 var(--font); }
+.player > :hover .play { scale: 1.08; }
+.post .player { margin: 20px 0 0; }
+
 /* About 66 characters a line. */
 .body { max-width: 29em; margin-top: 24px; }
 .body > * { margin: 0 0 1.1em; }
@@ -183,7 +194,7 @@ main > h1 { margin-bottom: 18px; }
 /* Paper gets plain black on white. */
 @media print {
   :root { color-scheme: light; --bg: #fff; --ink: #000; --dim: #000; --rule: #000; }
-  .top, .copied { display: none; }
+  .top, .copied, .play { display: none; }
   .wrap { padding: 0; }
   *, *::before, *::after { background: #fff !important; color: #000 !important; box-shadow: none !important; }
   .body pre { white-space: pre-wrap; border-color: #000; }

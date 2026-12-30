@@ -1,5 +1,5 @@
 // The build command itself: bad content stops it, naming the file and the problem.
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, truncateSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
@@ -17,8 +17,19 @@ const POST = 'prose/posts/made-up-alpha.md';
 const edit = (file, change) => writeFileSync(join(content, file), change(readFileSync(join(content, file), 'utf8')));
 const field = (name, value) => () =>
   edit(POST, (text) => text.replace(new RegExp(`^${name}: .*\n`, 'm'), value === null ? '' : `${name}: ${value}\n`));
+/** Changes one of the video's fields, which the made-up content writes as a line of JSON. */
+const videoField = (name, value) => () =>
+  edit(POST, (text) =>
+    text.replace(/^video: (.*)$/m, (_, json) => {
+      const video = JSON.parse(json);
+      if (value === null) delete video[name];
+      else video[name] = value;
+      return `video: ${JSON.stringify(video)}`;
+    }),
+  );
 const featured = (yaml) => () => writeFileSync(join(content, 'featured.yml'), yaml);
 const remove = (file) => () => rmSync(join(content, file));
+const write = (file, text) => () => writeFileSync(join(content, file), text);
 
 const cases = [
   ['a missing title', field('title', null), POST, '"title" is missing'],
@@ -29,6 +40,22 @@ const cases = [
   ['a date that doesn\'t exist', field('date', '2026-02-30'), POST, '"date" is invalid'],
   ['a date in the future', field('date', daysAgo(-3)), POST, 'is in the future'],
   ['a missing Summary', field('summary', null), POST, '"summary" is missing'],
+  ['a video that isn\'t a set of fields', field('video', 'talk'), POST, '"video" is invalid'],
+  ['a video with no file', videoField('file', null), POST, '"video.file" is missing'],
+  ['a video with no still', videoField('still', null), POST, '"video.still" is missing'],
+  ['a video with no captions', videoField('captions', null), POST, '"video.captions" is missing'],
+  ['a video with no runningTime', videoField('runningTime', null), POST, '"video.runningTime" is missing'],
+  ['a missing video.mp4', remove('prose/posts/made-up-alpha/video.mp4'), 'prose/posts/made-up-alpha/video.mp4', 'the file is missing'],
+  ['a missing still.jpg', remove('prose/posts/made-up-alpha/still.jpg'), 'prose/posts/made-up-alpha/still.jpg', 'the file is missing'],
+  ['a missing captions.vtt', remove('prose/posts/made-up-alpha/captions.vtt'), 'prose/posts/made-up-alpha/captions.vtt', 'the file is missing'],
+  ['a running time that isn\'t a time', videoField('runningTime', '3 seconds'), POST, '"video.runningTime" is invalid'],
+  ['a running time with 75 seconds', videoField('runningTime', '1:75'), POST, '"video.runningTime" is invalid'],
+  ['a video file in another folder', videoField('file', '../video.mp4'), POST, '"video.file" is invalid'],
+  ['a video that isn\'t an MP4', videoField('file', 'video.mov'), POST, '"video.file" is invalid'],
+  ['captions that aren\'t named .vtt', videoField('captions', 'captions.srt'), POST, '"video.captions" is invalid'],
+  ['captions that aren\'t WebVTT', write('prose/posts/made-up-alpha/captions.vtt', 'A caption.\n'), 'prose/posts/made-up-alpha/captions.vtt', 'isn\'t WebVTT'],
+  ['a still frame that isn\'t a picture', write('prose/posts/made-up-alpha/still.jpg', 'no'), 'prose/posts/made-up-alpha/still.jpg', 'isn\'t a picture'],
+  ['a video of 50 MiB', () => truncateSync(join(content, 'prose/posts/made-up-alpha/video.mp4'), 50 * 1024 * 1024), 'prose/posts/made-up-alpha/video.mp4', 'under 50 MiB'],
   ['an empty featured list', featured('[]\n'), 'featured.yml', 'the list is empty'],
   ['a featured list with nothing in it', featured(''), 'featured.yml', 'the list is empty'],
   [

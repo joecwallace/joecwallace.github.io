@@ -1,0 +1,25 @@
+---
+// A Post's video, the same on the home page and in the Post: the still frame, a play button and the
+// running time. Without JavaScript it's a link to the video file.
+import type { Post } from '../content';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const video = post.video!;
+const address = (file: string) => post.url + encodeURIComponent(file);
+---
+
+<div class="player" data-post={post.name}>
+  <a href={address(video.file)} aria-label={`Play video, ${video.runningTime}: ${post.title}`} data-captions={address(video.captions)}>
+    <img src={address(video.still)} alt="" width={video.width} height={video.height} />
+    <span class="play" aria-hidden="true"></span>
+    <span class="length">{video.runningTime}</span>
+  </a>
+</div>
+
+<script>
+  import '../scripts/video.js';
+</script>

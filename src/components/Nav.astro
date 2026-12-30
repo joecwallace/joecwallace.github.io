@@ -1,0 +1,38 @@
+---
+import ModeControl from './ModeControl.astro';
+import { NAME } from '../site.mjs';
+
+interface Props {
+  postsLink: boolean;
+  miniPhoto?: boolean;
+}
+
+const { postsLink, miniPhoto } = Astro.props;
+---
+
+<header class="top">
+  <a class="who" href="/">
+    {miniPhoto && <img class="mini" src="/photo.jpg" alt="" width="46" height="46" />}
+    <span>{NAME}</span>
+  </a>
+  <nav aria-label="Site">
+    <ModeControl />
+    {postsLink && <a href="/posts/">Posts</a>}
+    <a class="cta" href="#contact" data-contact>Contact</a>
+  </nav>
+</header>
+<p class="copied" role="status"></p>
+
+{
+  miniPhoto && (
+    <script>
+      const bar = document.querySelector<HTMLElement>('.top')!;
+      const photo = document.querySelector('.photo')!;
+      new IntersectionObserver(
+        ([entry]) =>
+          bar.classList.toggle('scrolled', !entry.isIntersecting && entry.boundingClientRect.top < bar.offsetHeight),
+        { rootMargin: `-${bar.offsetHeight}px 0px 0px` },
+      ).observe(photo);
+    </script>
+  )
+}

@@ -1,0 +1,23 @@
+---
+import { content } from '../../content';
+import { fullDate } from '../../dates.mjs';
+import Base from '../../layouts/Base.astro';
+
+const { posts } = await content();
+---
+
+<Base title="Posts" panel>
+  <h1>Posts</h1>
+  <p class="subscribe"><a href="/rss.xml">RSS feed</a></p>
+  <ul class="list">
+    {
+      posts.map((post) => (
+        <li>
+          <h2><a href={post.url}>{post.title}</a></h2>
+          <time datetime={post.date}>{fullDate(post.date)}</time>
+          <p>{post.summary}</p>
+        </li>
+      ))
+    }
+  </ul>
+</Base>

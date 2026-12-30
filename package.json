@@ -1,5 +1,29 @@
 {
   "devDependencies": {
     "@joecwallace/factory": "^0.2.1"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "0.5.1",
+    "@astrojs/rss": "4.0.20",
+    "@fontsource-variable/archivo": "6.0.1",
+    "@fontsource/ibm-plex-mono": "6.0.1",
+    "@fontsource/press-start-2p": "6.0.0",
+    "@playwright/test": "1.66.1",
+    "astro": "7.5.5",
+    "fontkitten": "1.0.3",
+    "posthog-js": "1.467.13",
+    "sharp": "0.35.6",
+    "wawoff2": "2.0.1",
+    "yaml": "2.9.1"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "astro build --force",
+    "test": "playwright test",
+    "dev": "astro dev",
+    "preview:made-up": "node tests/made-up/preview.mjs"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

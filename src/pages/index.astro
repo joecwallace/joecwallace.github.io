@@ -1,0 +1,25 @@
+---
+import { render } from 'astro:content';
+import FeaturedPost from '../components/FeaturedPost.astro';
+import WritingColumn from '../components/WritingColumn.astro';
+import { content } from '../content';
+import Base from '../layouts/Base.astro';
+import { INTRODUCTION_SENTENCE, NAME } from '../site.mjs';
+
+const { introduction, featured, writing } = await content();
+const { Content: Introduction } = await render(introduction);
+const [lead, ...others] = featured;
+---
+
+<Base miniPhoto description={INTRODUCTION_SENTENCE}>
+  <section class="intro panel">
+    <h1>{NAME}</h1>
+    <img class="photo" src="/photo.jpg" alt={NAME} width="240" height="240" />
+    <div class="bio"><Introduction /></div>
+  </section>
+  <div class="posts">
+    <FeaturedPost post={lead} lead />
+    <WritingColumn writing={writing} />
+    {others.length > 0 && <div class="others">{others.map((post) => <FeaturedPost post={post} />)}</div>}
+  </div>
+</Base>

@@ -28,6 +28,14 @@ _Avoid_: Article, story, work story, blog entry
 A **Post** that the home page points to as evidence of what Joe does.
 _Avoid_: Work, piece of work, project, case study
 
+**Lead Post**:
+The first **Featured Post**, and the largest thing on the home page.
+_Avoid_: Hero, top post, main post
+
+**Writing**:
+The **Posts** that aren't **Featured Posts**. The home page lists them only while the newest is recent.
+_Avoid_: Blog, other posts. The Board's Writing path is a different thing: it covers every **Piece**, so say "Writing path" in full.
+
 **Summary**:
 The line or two Joe writes to say what a **Post** is about, standing in for the full text in the feed and when a link is shared.
 _Avoid_: Description, excerpt, teaser, link preview

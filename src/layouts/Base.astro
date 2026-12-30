@@ -1,0 +1,55 @@
+---
+// Every page: head, nav, main and footer.
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-700.css';
+import '@fontsource/press-start-2p/latin-400.css';
+import '../styles/global.css';
+import '../styles/makeovers.css';
+import Footer from '../components/Footer.astro';
+import LinkPreview from '../components/LinkPreview.astro';
+import ModeHead from '../components/ModeHead.astro';
+import Nav from '../components/Nav.astro';
+import { content } from '../content';
+import { NAME, POSTHOG } from '../site.mjs';
+
+interface Props {
+  /** The page's own title. The home page has none: its title is the name. */
+  title?: string;
+  /** Show the small photo in the nav once the page's large one has scrolled away. */
+  miniPhoto?: boolean;
+  /** Said of the page when a link to it is shared. */
+  description?: string;
+  type?: 'website' | 'article';
+  /** The whole of `main` is one panel: see makeovers.css. */
+  panel?: boolean;
+}
+
+const { title, miniPhoto, description, type, panel } = Astro.props;
+const { writing } = await content();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} · ${NAME}` : NAME}</title>
+    <ModeHead />
+    {POSTHOG.key && POSTHOG.host && <meta name="posthog" content={POSTHOG.key} data-host={POSTHOG.host} data-site={Astro.site!.hostname} />}
+    <link rel="alternate" type="application/rss+xml" title={NAME} href="/rss.xml" />
+    <LinkPreview title={title ?? NAME} description={description} type={type} />
+    <slot name="head" />
+  </head>
+  <body>
+    <div class="wrap">
+      <Nav postsLink={writing.length > 0} miniPhoto={miniPhoto} />
+      <main class:list={{ panel }}><slot /></main>
+      <Footer />
+    </div>
+    <script>
+      import '../scripts/contact.js';
+      import '../scripts/analytics.js';
+    </script>
+  </body>
+</html>

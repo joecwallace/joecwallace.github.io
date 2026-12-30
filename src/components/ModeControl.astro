@@ -1,0 +1,58 @@
+---
+// The Mode control. On a wide screen: Light, Auto, Dark and the last Makeover picked, with a menu of the
+// Makeovers behind them. On a phone: one round button, with a menu of all the Modes.
+import { BASE_MODES, MAKEOVERS } from '../modes.mjs';
+---
+
+<div class="mode" hidden>
+  <div class="track" role="radiogroup" aria-label="Mode">
+    {BASE_MODES.map(({ id, name }) => (
+      <label><input type="radio" name="mode" value={id} /><span>{name}</span></label>
+    ))}
+    <label class="last" hidden><input type="radio" name="mode" value="" /><span></span></label>
+  </div>
+  {MAKEOVERS.length > 0 && (
+    <button class="more" type="button" aria-label="More Modes" aria-haspopup="menu" aria-expanded="false">
+      {MAKEOVERS.slice(0, 3).map(({ id }) => <i data-makeover={id} aria-hidden="true" />)}
+    </button>
+  )}
+  <button class="round" type="button" aria-haspopup="menu" aria-expanded="false"></button>
+  <div class="drop" hidden>
+    <div role="menu">
+      {BASE_MODES.map(({ id, name }) => (
+        <button type="button" role="menuitemradio" tabindex="-1" data-value={id} class="base">{name}</button>
+      ))}
+      {MAKEOVERS.map(({ id, name }) => (
+        <button type="button" role="menuitemradio" tabindex="-1" data-value={id} data-makeover={id}>{name}</button>
+      ))}
+    </div>
+  </div>
+</div>
+<!-- Runs as the page is read, so the control is right the first time it's drawn. -->
+<script is:inline>
+  {
+    const control = document.querySelector('.mode');
+    const last = control.querySelector('.last');
+    // Matches the control to what's on <html>.
+    control.sync = () => {
+      const { mode, makeover } = document.documentElement.dataset;
+      if (makeover) {
+        last.hidden = false;
+        last.querySelector('input').value = makeover;
+        last.querySelector('span').textContent = control.querySelector(`[role^="menu"] [data-value="${makeover}"]`).textContent;
+      }
+      control.querySelector(`input[value="${mode}"]`).checked = true;
+      for (const item of control.querySelectorAll('[role="menuitemradio"]')) {
+        const checked = item.dataset.value === mode;
+        item.setAttribute('aria-checked', checked);
+        if (checked) control.querySelector('.round').setAttribute('aria-label', `Mode: ${item.textContent}`);
+      }
+    };
+    control.sync();
+    control.hidden = false;
+  }
+</script>
+
+<script>
+  import '../scripts/mode.js';
+</script>

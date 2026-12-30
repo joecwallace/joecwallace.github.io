@@ -15,7 +15,7 @@ export default async function () {
     const content = join(work, name, 'content');
     const out = join(work, name, 'out');
     writeContent(content, options);
-    const { ok, output } = build(content, out);
+    const { ok, output } = build(content, out, options.env);
     if (!ok) throw new Error(`The ${name} site didn't build:\n${output}`);
     const server = await serve(out);
     servers.push(server);

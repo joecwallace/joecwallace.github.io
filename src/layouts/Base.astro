@@ -4,6 +4,7 @@ import '@fontsource-variable/archivo/wdth.css';
 import '../styles/global.css';
 import Footer from '../components/Footer.astro';
 import LinkPreview from '../components/LinkPreview.astro';
+import ModeHead from '../components/ModeHead.astro';
 import Nav from '../components/Nav.astro';
 import { content } from '../content';
 import { NAME } from '../site.mjs';
@@ -28,6 +29,7 @@ const { writing } = await content();
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title ? `${title} · ${NAME}` : NAME}</title>
+    <ModeHead />
     <link rel="alternate" type="application/rss+xml" title={NAME} href="/rss.xml" />
     <LinkPreview title={title ?? NAME} description={description} type={type} />
     <slot name="head" />

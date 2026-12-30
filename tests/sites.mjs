@@ -1,6 +1,8 @@
 // The made-up sites that the browser tests look at.
 import { featuredPosts, writingPosts } from './made-up/content.mjs';
 
+export const STAND_INS = ['one', 'two', 'three', 'four'].map((n) => ({ id: `stand-in-${n}`, name: `Stand-in ${n}` }));
+
 export const SITES = {
   full: {},
   one: { featured: featuredPosts(1) },
@@ -9,6 +11,9 @@ export const SITES = {
   three: { featured: featuredPosts(3).map(({ video, ...post }, i) => (i === 1 ? { ...post, video } : post)) },
   stale: { writing: writingPosts([120, 200]) },
   empty: { writing: [] },
+  // `env` goes to the build. Makeovers are listed here so the sites don't depend on which ones ship.
+  noMakeovers: { env: { SITE_MAKEOVERS: '[]' } },
+  standIns: { env: { SITE_MAKEOVERS: JSON.stringify(STAND_INS) } },
 };
 
 /** The address of a path on one of the built sites. */

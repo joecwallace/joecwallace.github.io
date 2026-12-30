@@ -16,7 +16,7 @@ STASH="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.pr
 
 This gives the same folder from every worktree. If it's missing, stop and tell Joe. Read its `README.md`, which says what each file holds, who writes it, and when a piece is **cleared**. Then read `always-fine.md` and `never.md`.
 
-In `draft.md` you may fill in the date and a video's file names and running time, or save text Joe pastes in the chat, word for word.
+In `draft.md` you may fill in the date and a video's file names and running time (see [A post's draft](#a-posts-draft)), or save text Joe pastes in the chat, word for word.
 
 Whenever you've changed the stash, commit just the files you changed and push. Other sessions may be using it.
 
@@ -98,6 +98,27 @@ Offer two or three outlines that differ in order or angle. Build them from short
 
 Joe picks one or mixes them. Save his choice to `outline.md`, give him the full path for `draft.md`, and stop.
 
+## A post's draft
+
+Publishing copies `draft.md` unchanged, so it has to be in the form the build reads (`src/content.ts`):
+
+```yaml
+---
+title: ...
+date: YYYY-MM-DD        # today or earlier
+summary: ...
+video:                  # only for a post with a video
+  file: demo.mp4        # under 50 MiB
+  still: still.jpg      # shown until play: .jpg, .jpeg, .png or .webp
+  captions: captions.vtt  # WebVTT
+  runningTime: "1:23"   # or "1:02:03"
+---
+```
+
+`file`, `still` and `captions` each take a bare file name, of a file in the piece's `media/`.
+
+An image in the text is linked as `<post-name>/<file>`, where `<post-name>` is the piece's folder: `![alt text](<post-name>/diagram.png)` shows `media/diagram.png`. The link starts from `content/prose/posts/<post-name>.md`, where the text will be.
+
 ## Check
 
 Work from big to small. Do **one step, then stop** so Joe can revise. When he's done with a step, record it and the date under "Checks" in `notes.md`, and re-read `draft.md` before the next. If he asks for a single step, do only that one.
@@ -106,7 +127,7 @@ Work from big to small. Do **one step, then stop** so Joe can revise. When he's 
 2. **Shape:** what to cut or reorder.
 3. **Sentences:** where to tighten.
 4. **Voice:** lines that don't sound like him. Measure against his writing style profile (the `my-writing-style` skill, if it's available) and his answers in the notes. The profile is only a yardstick here: ignore its instructions to draft or edit.
-5. **Mechanics:** list typos, broken links, and any missing title, date, summary or alt text.
+5. **Mechanics:** list typos, broken links, any missing title, date, summary or alt text, and, for a post, anything that differs from [A post's draft](#a-posts-draft).
 
 Quote the line each point is about. Steps 3 to 5 are done when every line of the draft has been looked at, title and summary included. When a step finds nothing, say so and offer the next.
 
@@ -116,12 +137,16 @@ Names and people come last, on the final text, in [Clear](#clear).
 
 Clear only when Joe is here to answer. The answers have to be his own, given in this session about this text.
 
+For a post, first hold `draft.md` to [A post's draft](#a-posts-draft). Every image link and video field has to match before anything is cleared: tell Joe what to fix.
+
+A video's captions and still image are cleared along with the text.
+
 If there's a `cleared.md`, diff `draft.md` against it, compare each media file with its recorded checksum, and ask only about what changed. If the change affects no name, person or claim, show it and ask for a single yes. If it touches a part about someone under Readers, ask whether they need to see it again.
 
-1. **Names and people.** List every proper noun and every identifiable person, named or not: "my first landlord" is a person. Include the title, summary, links and alt text. Leave out names in `always-fine.md`. A name in `never.md` has to come out before the piece can be cleared. Ask Joe about each of the rest. This is done when every one has his answer in `clearance.md`.
-2. **Media.** Open every image and ask about any name, face or screen you see in it. For video, ask Joe to confirm he has watched the final cut for names, tabs and notifications. Record each file in a table row under Media, with `media/<file>` and its `shasum -a 256`, which the commit check reads: a changed file has to be cleared again.
+1. **Names and people.** List every proper noun and every identifiable person, named or not: "my first landlord" is a person. Include the title, summary, links, alt text, the caption text and any words in an image, the still included. Leave out names in `always-fine.md`. A name in `never.md` has to come out before the piece can be cleared. Ask Joe about each of the rest. This is done when every one has his answer in `clearance.md`.
+2. **Media.** Open every image, a video's still included, and ask about any name, face or screen you see in it. Read the captions file. For video, ask Joe to confirm he has watched the final cut for names, tabs and notifications. Record each file in a table row under Media, with `media/<file>` and its `shasum -a 256`, which the commit check reads: a changed file has to be cleared again.
 3. **Readers.** While anyone under Readers is waiting, the piece can't be cleared. Joe contacts them himself and tells you when they're fine with it. The line for someone still waiting says `waiting`: take the word out once they're fine, as the commit check looks for it.
-4. **The exact text.** Show Joe the full text, or the full diff if it was cleared before, and ask whether he clears it. On his yes, copy `draft.md` to `cleared.md`, confirm the two match with `cmp`, and add the date and what he cleared to `clearance.md`.
+4. **The exact text.** Show Joe the full text, or the full diff if it was cleared before. For a video, also show the full caption text and give him the still's full path, unless both match the checksums he last cleared them at. Ask whether he clears all of it. On his yes, copy `draft.md` to `cleared.md`, confirm the two match with `cmp`, and add the date and what he cleared to `clearance.md`.
 
 `clearance.md` has these sections, each added when first needed: Names and people, Media, Readers, Cleared.
 

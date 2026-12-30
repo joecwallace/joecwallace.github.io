@@ -1,0 +1,22 @@
+---
+// A Post's video, in the browser's own player.
+import { getImage } from 'astro:assets';
+import { fileUrl, type Post } from '../content';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { title, video } = post.data;
+const still = video && (await getImage({ src: video.still }));
+---
+
+{
+  video && (
+    <video controls playsinline preload="metadata" poster={still!.src} aria-label={title} data-post={post.id}>
+      <source src={fileUrl(video.file)} type="video/mp4" />
+      <track kind="captions" src={fileUrl(video.captions)} srclang="en" label="English" default />
+    </video>
+  )
+}

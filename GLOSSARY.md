@@ -5,11 +5,7 @@ Joe Wallace's personal site: who he is, what he does, and what he writes.
 ## Language
 
 **Mode**:
-One of the seven looks a visitor can pick for the site: Light, Auto, Dark, or a **Makeover**.
-_Avoid_: Theme, skin
-
-**Makeover**:
-A playful **Mode** that changes more than color: Terminal, Desktop, Transit or Arcade.
+The colors a visitor picks for the site: Light, Auto or Dark. Auto follows their device.
 _Avoid_: Theme, skin
 
 **Piece**:
@@ -29,7 +25,7 @@ A **Post** that the home page points to as evidence of what Joe does.
 _Avoid_: Work, piece of work, project, case study
 
 **Lead Post**:
-The first **Featured Post**, and the largest thing on the home page.
+The first **Featured Post**, and the largest thing on the home page. There's none until a **Post** is featured.
 _Avoid_: Hero, top post, main post
 
 **Writing**:

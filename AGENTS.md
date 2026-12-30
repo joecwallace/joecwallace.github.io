@@ -2,6 +2,13 @@
 
 This repo is public, and so are its issues, pull requests and pushed branches. Terms are in `GLOSSARY.md`.
 
+## Keep it simple
+
+The site is for reading what Joe writes. Before adding a feature, a dependency or a test, ask Joe, and prefer what the browser or Astro already does.
+
+- `npm run dev` previews the site. `npm run dev:made-up` previews it with the made-up posts in `tests/content/`.
+- `npm test` builds both of those, then runs a few checks in one browser. The checks of the site are in `tests/site.spec.mjs`.
+
 ## Joe's prose
 
 These rules cover all prose on the site: posts, the introduction, headlines, titles and summaries. Interface labels are exempt.

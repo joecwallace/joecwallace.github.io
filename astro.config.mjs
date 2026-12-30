@@ -1,10 +1,11 @@
+import { fileURLToPath } from 'node:url';
 import { satteri } from '@astrojs/markdown-satteri';
 import { defineConfig } from 'astro/config';
-import { previewVideo } from './src/preview-video.mjs';
+import { CONTENT_DIR } from './src/site.mjs';
 
 export default defineConfig({
   site: 'https://joecwallace.com',
-  integrations: [previewVideo()],
+  vite: { resolve: { alias: { '@content': fileURLToPath(new URL(CONTENT_DIR, import.meta.url)) } } },
   markdown: {
     // Joe's prose shows exactly as he typed it: no curly quotes or dashes swapped in.
     processor: satteri({ features: { smartPunctuation: false } }),

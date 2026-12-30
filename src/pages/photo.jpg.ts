@@ -1,10 +1,4 @@
-// The photo, byte for byte as it's in the content folder.
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
-import { content } from '../content';
-import { PHOTO } from '../site.mjs';
+import { readFileSync } from 'node:fs';
+import { CONTENT_DIR } from '../site.mjs';
 
-export async function GET() {
-  await content();
-  return new Response(await readFile(resolve(PHOTO)), { headers: { 'content-type': 'image/jpeg' } });
-}
+export const GET = () => new Response(readFileSync(`${CONTENT_DIR}/prose/introduction/joe.jpg`));

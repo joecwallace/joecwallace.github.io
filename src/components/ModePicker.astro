@@ -1,0 +1,25 @@
+<select class="mode" aria-label="Mode" hidden>
+  <option value="light">Light</option>
+  <option value="auto">Auto</option>
+  <option value="dark">Dark</option>
+</select>
+
+<script>
+  const picker = document.querySelector<HTMLSelectElement>('.mode')!;
+  const root = document.documentElement;
+  // Base.astro has already applied the saved Mode.
+  picker.value = root.dataset.mode!;
+  picker.hidden = false;
+  picker.addEventListener('change', () => {
+    root.dataset.mode = picker.value;
+    try {
+      localStorage.setItem('mode', picker.value);
+    } catch {
+      // No storage: the Mode lasts as long as the page.
+    }
+  });
+  // The Back button can bring back a page as it was, before a later pick.
+  addEventListener('pageshow', ({ persisted }) => {
+    if (persisted) root.dataset.mode = picker.value = localStorage.getItem('mode') ?? 'auto';
+  });
+</script>

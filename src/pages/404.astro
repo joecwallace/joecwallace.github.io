@@ -1,15 +1,11 @@
 ---
-import { content } from '../content';
 import Base from '../layouts/Base.astro';
-
-const { writing } = await content();
 ---
 
 <Base title="Page not found">
-  <section class="lost panel">
+  <section class="lost">
     <h1>Page not found</h1>
     <p>There's nothing at this address.</p>
     <p><a href="/">Go to the home page</a></p>
-    {writing.length > 0 && <p><a href="/posts/">See all Posts</a></p>}
   </section>
 </Base>

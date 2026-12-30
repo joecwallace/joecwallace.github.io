@@ -1,0 +1,45 @@
+---
+// PostHog, without cookies. Off while either setting is blank: see .github/workflows/site.yml.
+const { POSTHOG_KEY: key, POSTHOG_HOST: host } = process.env;
+---
+
+{
+  key && host && (
+    <>
+      <meta name="posthog" content={key} data-host={host} data-site={Astro.site!.hostname} />
+      <script>
+        const { content: key, dataset } = document.querySelector<HTMLMetaElement>('meta[name="posthog"]')!;
+
+        async function start() {
+          const { posthog } = await import('posthog-js');
+          posthog.init(key, {
+            api_host: dataset.host,
+            defaults: '2026-08-30',
+            cookieless_mode: 'always',
+            autocapture: true,
+            capture_heatmaps: true,
+            capture_dead_clicks: true,
+            disable_session_recording: true,
+            disable_surveys: true,
+          });
+          return posthog;
+        }
+
+        // Only the published site counts, and the library ignores Do Not Track in cookieless mode, so ask here.
+        if (location.hostname === dataset.site && navigator.doNotTrack !== '1') {
+          const started = start();
+          const send = (event: string, properties: object) =>
+            started.then((posthog) => posthog.capture(event, { ...properties })).catch(() => {});
+
+          for (const video of document.querySelectorAll('video')) {
+            // `play` also fires after each pause: only the first counts.
+            video.addEventListener('play', () => send('video played', { post: video.dataset.post }), { once: true });
+          }
+          document.querySelector<HTMLSelectElement>('.mode')!.addEventListener('change', (event) =>
+            send('mode picked', { mode: (event.target as HTMLSelectElement).value }),
+          );
+        }
+      </script>
+    </>
+  )
+}

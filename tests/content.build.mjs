@@ -42,6 +42,12 @@ const cases = [
   ['a featured file that isn\'t a list', featured('lead: made-up-alpha\n'), 'featured.yml', 'list of Post names'],
   ['a missing featured list', remove('featured.yml'), 'featured.yml', 'the file is missing'],
   ['a missing introduction', remove('prose/introduction.md'), 'prose/introduction.md', 'the file is missing'],
+  [
+    'an introduction without the sentence that describes the site',
+    () => edit('prose/introduction.md', (text) => text.replace('teach them to thrive', 'help them to thrive')),
+    'prose/introduction.md',
+    'no longer contains the sentence',
+  ],
   ['a missing photo', remove('prose/introduction/joe.jpg'), 'prose/introduction/joe.jpg', 'the file is missing'],
 ];
 

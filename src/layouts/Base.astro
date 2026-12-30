@@ -3,6 +3,7 @@
 import '@fontsource-variable/archivo/wdth.css';
 import '../styles/global.css';
 import Footer from '../components/Footer.astro';
+import LinkPreview from '../components/LinkPreview.astro';
 import Nav from '../components/Nav.astro';
 import { content } from '../content';
 import { NAME } from '../site.mjs';
@@ -12,9 +13,12 @@ interface Props {
   title?: string;
   /** Show the small photo in the nav once the page's large one has scrolled away. */
   miniPhoto?: boolean;
+  /** Said of the page when a link to it is shared. */
+  description?: string;
+  type?: 'website' | 'article';
 }
 
-const { title, miniPhoto } = Astro.props;
+const { title, miniPhoto, description, type } = Astro.props;
 const { writing } = await content();
 ---
 
@@ -24,6 +28,8 @@ const { writing } = await content();
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title ? `${title} · ${NAME}` : NAME}</title>
+    <link rel="alternate" type="application/rss+xml" title={NAME} href="/rss.xml" />
+    <LinkPreview title={title ?? NAME} description={description} type={type} />
     <slot name="head" />
   </head>
   <body>

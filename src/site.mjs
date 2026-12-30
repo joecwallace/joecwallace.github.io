@@ -12,3 +12,9 @@ export { EMAIL } from './email.mjs';
 
 /** The content folder, from the project's root. Tests and previews point it at made-up content. */
 export const CONTENT_DIR = process.env.CONTENT_DIR || 'content';
+
+/**
+ * PostHog's project key and host, such as `https://us.i.posthog.com`. While either is blank there are no analytics.
+ * The publishing workflow sets them from the repository variables of the same names.
+ */
+export const POSTHOG = { key: process.env.POSTHOG_KEY ?? '', host: process.env.POSTHOG_HOST ?? '' };

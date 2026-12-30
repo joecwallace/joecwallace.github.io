@@ -21,3 +21,11 @@ node_modules/
 
 # Private stash: its own private repo, never part of this one
 /.private/
+
+# Build output and test runs
+dist/
+.astro/
+.test-sites/
+.made-up/
+test-results/
+playwright-report/

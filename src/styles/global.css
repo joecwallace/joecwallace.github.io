@@ -1,0 +1,190 @@
+/* The base look: black, white and one yellow, heavy wide Archivo headlines and thick rules. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #131313);
+  --ink: light-dark(#111, #f3f3f3);
+  --dim: light-dark(#585858, #b0b0b0);
+  --rule: light-dark(#111, #767676);
+  --focus: light-dark(#111, #ffd60a);
+  --yellow: #ffd60a;
+  --on-yellow: #111;
+  --font: 'Archivo Variable', system-ui, sans-serif;
+  --bar: 68px;
+  scroll-padding-top: calc(var(--bar) + 12px);
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 18px/1.55 var(--font);
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1, h2, h3 { line-height: 1.15; text-wrap: balance; }
+img, video { max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+time { display: block; color: var(--dim); font-size: 15px; }
+
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px 64px; }
+
+/* Nav: always on screen, in one row */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  height: var(--bar);
+  background: var(--bg);
+  border-bottom: 3px solid var(--rule);
+}
+.who {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  font-weight: 850;
+  font-stretch: 125%;
+  font-size: 22px;
+  line-height: 1.05;
+  text-decoration: none;
+  text-wrap: balance;
+}
+.mini {
+  flex: none;
+  width: 0;
+  height: 46px;
+  object-fit: cover;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 24px;
+  transition: width 0.25s, margin 0.25s, opacity 0.25s, translate 0.25s, visibility 0.25s;
+}
+.scrolled .mini { width: 46px; margin-right: 12px; opacity: 1; visibility: visible; translate: 0; }
+nav { flex: none; display: flex; align-items: center; gap: 22px; }
+nav a { display: inline-block; padding: 8px 0; }
+nav .cta { background: var(--yellow); color: var(--on-yellow); font-weight: 700; padding: 8px 18px; text-decoration: none; }
+nav .cta:hover { background: #ffe45c; }
+
+.copied {
+  position: fixed;
+  top: calc(var(--bar) + 10px);
+  right: 16px;
+  z-index: 10;
+  max-width: calc(100% - 32px);
+  background: var(--yellow);
+  color: var(--on-yellow);
+  font-weight: 700;
+  box-shadow: 0 6px 24px #0004;
+}
+.copied:not(:empty) { padding: 10px 16px; }
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-top: 48px;
+  padding-top: 12px;
+  border-top: 3px solid var(--rule);
+}
+footer a { padding: 8px 0; }
+
+/* Home page */
+.intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px 40px; padding: 30px 0 34px; }
+h1 { font-size: clamp(24px, 3vw, 34px); font-weight: 850; font-stretch: 112%; letter-spacing: -0.02em; }
+.bio { font-size: 20px; max-width: 58ch; }
+.bio p + p { margin-top: 1em; }
+.photo { display: block; aspect-ratio: 1; object-fit: cover; background: var(--yellow); }
+
+.posts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px 40px; }
+.lead, .featured, .writing { border-top: 3px solid var(--rule); padding-top: 14px; }
+.lead h2 { font-size: clamp(36px, 5vw, 64px); font-weight: 850; font-stretch: 105%; letter-spacing: -0.025em; line-height: 1.02; margin-bottom: 12px; }
+.lead p { font-size: 20px; max-width: 58ch; }
+.others { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 28px; }
+.featured h2 { font-size: 25px; font-weight: 800; margin-bottom: 8px; }
+.writing h2 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+.writing li { padding: 14px 0; }
+.writing li + li { border-top: 1px solid var(--dim); }
+.writing a { display: inline-block; font-size: 20px; font-weight: 650; line-height: 1.25; }
+.writing li:first-child a { background: var(--yellow); color: var(--on-yellow); margin-left: -6px; padding: 2px 6px; }
+
+/* Posts page, a Post, and "not found" */
+.list, .post, .lost { max-width: 42rem; }
+main > h1, .post h1, .lost h1 { margin-top: 30px; }
+main > h1 { margin-bottom: 18px; }
+.post h1 { font-size: clamp(30px, 5vw, 48px); margin-bottom: 6px; }
+.list li { border-top: 3px solid var(--rule); padding: 14px 0 24px; }
+.list h2 { font-size: 25px; font-weight: 800; margin-bottom: 4px; }
+.lost p { margin-top: 14px; }
+
+/* About 66 characters a line. */
+.body { max-width: 29em; margin-top: 24px; }
+.body > * { margin: 0 0 1.1em; }
+.body h2 { font-size: 26px; font-weight: 800; margin-top: 1.6em; }
+.body h3 { font-size: 21px; font-weight: 800; margin-top: 1.4em; }
+.body pre { overflow-x: auto; padding: 16px; border: 1px solid var(--dim); font-size: 15px; line-height: 1.5; }
+.body code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+.body pre code { font-size: 1em; }
+.body blockquote { border-left: 6px solid var(--yellow); padding-left: 16px; }
+.body table { display: block; overflow-x: auto; border-collapse: collapse; }
+.body th, .body td { border: 1px solid var(--dim); padding: 4px 10px; text-align: left; }
+
+@media (min-width: 860px) {
+  .intro { grid-template-columns: minmax(0, 1fr) 240px; grid-template-rows: auto 1fr; }
+  .intro h1 { grid-area: 1 / 1; }
+  .bio { grid-area: 2 / 1; }
+  .photo { grid-area: 1 / 2 / 3 / 3; }
+
+  .posts:has(.writing) { grid-template-columns: minmax(0, 1fr) 290px; grid-template-rows: auto 1fr; }
+  .posts:has(.writing) .lead { grid-area: 1 / 1; }
+  .posts:has(.writing) .writing { grid-area: 1 / 2 / 3 / 3; }
+  .posts:has(.writing) .others { grid-area: 2 / 1; align-self: start; }
+}
+
+@media (max-width: 859px) {
+  .intro { display: flow-root; }
+  .intro h1 { margin-bottom: 14px; }
+  .photo { float: right; width: 116px; height: 116px; margin: 6px 0 8px 16px; }
+}
+
+@media (max-width: 719px) {
+  .top, nav { gap: 12px; }
+  nav { font-size: 17px; }
+  nav .cta { padding: 8px 12px; }
+  .who { font-size: 16px; }
+  /* The small photo takes the name's place. The name stays for screen readers. */
+  .scrolled .mini { margin-right: 0; }
+  .scrolled .who .mini + span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+@media (max-width: 420px) {
+  .wrap { padding-inline: 16px; }
+  .top, nav { gap: 8px; }
+  nav, .who { font-size: 14px; }
+  nav .cta { padding: 8px 10px; }
+  .who { font-stretch: 118%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Paper gets plain black on white. */
+@media print {
+  :root { color-scheme: light; --bg: #fff; --ink: #000; --dim: #000; --rule: #000; }
+  .top, .copied { display: none; }
+  .wrap { padding: 0; }
+  *, *::before, *::after { background: #fff !important; color: #000 !important; box-shadow: none !important; }
+  .body pre { white-space: pre-wrap; border-color: #000; }
+}

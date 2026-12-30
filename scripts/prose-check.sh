@@ -62,8 +62,10 @@ problem() {
     echo "its Piece has no clearance record in the private stash"
   elif waiting "$record/clearance.md"; then
     echo "someone is still waiting to read it"
+  elif [ ! -f "$record/cleared.md" ]; then
+    echo "its Piece has no Cleared copy"
   elif [ -z "$media" ]; then
-    git cat-file blob ":$file" | cmp -s - "$record/cleared.md" 2>/dev/null ||
+    git cat-file blob ":$file" | cmp -s - "$record/cleared.md" ||
       echo "doesn't match the Cleared copy"
   else
     sum=$(git cat-file blob ":$file" | shasum -a 256)

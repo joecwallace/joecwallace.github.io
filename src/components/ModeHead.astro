@@ -11,9 +11,9 @@ const modes = [...BASE_MODES.map(({ id }) => id), ...makeovers];
     const root = document.documentElement;
     const apply = () => {
       const mode = localStorage.getItem('mode');
-      const last = localStorage.getItem('makeover');
+      const lastMakeover = localStorage.getItem('makeover');
       root.dataset.mode = modes.includes(mode) ? mode : 'auto';
-      if (makeovers.includes(last)) root.dataset.makeover = last;
+      if (makeovers.includes(lastMakeover)) root.dataset.makeover = lastMakeover;
     };
     try {
       apply();

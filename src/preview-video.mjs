@@ -2,7 +2,7 @@
 // which GitHub Pages does and Astro's preview doesn't.
 import { createReadStream, statSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { CONTENT_DIR } from './site.mjs';
+import { mediaFolder } from './site.mjs';
 
 function sendVideo(request, response, next) {
   const [, name, file] = /^\/posts\/([^/?]+)\/([^/?]+\.mp4)(?:\?|$)/.exec(request.url) ?? [];
@@ -10,7 +10,7 @@ function sendVideo(request, response, next) {
   if (!name || !range) return next();
   const parts = [name, file].map(decodeURIComponent);
   if (parts.some((part) => /^\.\.?$|[/\\]/.test(part))) return next();
-  const path = resolve(CONTENT_DIR, 'prose', 'posts', ...parts);
+  const path = resolve(mediaFolder(parts[0]), parts[1]);
   const size = statSync(path, { throwIfNoEntry: false })?.size;
   const start = Number(range[1]);
   const end = Math.min(range[2] ? Number(range[2]) : Infinity, size - 1);

@@ -1,7 +1,7 @@
 ---
 // Writing shows while it's fresh. The browser checks again, so a page that isn't rebuilt still goes stale.
 import type { Post } from '../content';
-import { freshUntil, fullDate } from '../dates.mjs';
+import { freshUntil, fullDate, today } from '../dates.mjs';
 
 interface Props {
   writing: Post[];
@@ -9,13 +9,13 @@ interface Props {
 
 const { writing } = Astro.props;
 const until = writing.length ? freshUntil(writing[0].date) : '';
-const fresh = until >= new Date().toISOString().slice(0, 10);
+const fresh = until >= today();
 ---
 
 {
   fresh && (
     <>
-      <section class="writing" aria-labelledby="writing" data-fresh-until={until}>
+      <section class="writing panel" aria-labelledby="writing" data-fresh-until={until}>
         <h2 id="writing">Writing</h2>
         <ul>
           {writing.slice(0, 5).map((post) => (

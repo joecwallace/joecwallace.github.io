@@ -10,7 +10,7 @@ interface Props {
 const { post, lead } = Astro.props;
 ---
 
-<article class:list={[lead ? 'lead' : 'featured']}>
+<article class:list={[lead ? 'lead' : 'featured', 'panel']}>
   {post.video && <VideoPlayer post={post} />}
   <h2><a href={post.url}>{post.title}</a></h2>
   <p>{post.summary}</p>

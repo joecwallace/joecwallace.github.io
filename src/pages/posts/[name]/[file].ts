@@ -2,7 +2,8 @@
 import { readFile } from 'node:fs/promises';
 import { extname, resolve } from 'node:path';
 import type { APIRoute } from 'astro';
-import { content, mediaFolder } from '../../../content';
+import { content } from '../../../content';
+import { mediaFolder } from '../../../site.mjs';
 
 const TYPES: Record<string, string> = {
   '.mp4': 'video/mp4',

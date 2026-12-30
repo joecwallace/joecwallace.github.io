@@ -7,11 +7,11 @@ const doNotTrack = ['1', 'yes'].includes(navigator.doNotTrack ?? window.doNotTra
 
 let posthog;
 // The site's own events from before the library arrived.
-const waiting = [];
+const queued = [];
 
 function send(event, properties) {
   if (posthog) posthog.capture(event, properties);
-  else waiting.push([event, properties]);
+  else queued.push([event, properties]);
 }
 
 async function start() {
@@ -27,7 +27,7 @@ async function start() {
     disable_surveys: true,
   });
   posthog = library;
-  for (const event of waiting.splice(0)) send(...event);
+  for (const event of queued.splice(0)) send(...event);
 }
 
 function watch() {

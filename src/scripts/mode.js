@@ -54,7 +54,7 @@ let openedBy;
 let byHover = false;
 let closing;
 
-function open(on, { from, hover = false } = {}) {
+function setMenu(on, { from, hover = false } = {}) {
   clearTimeout(closing);
   byHover = on && hover;
   control.classList.toggle('open', on);
@@ -66,11 +66,11 @@ function open(on, { from, hover = false } = {}) {
 
 control.addEventListener('change', (event) => pick(event.target.value));
 more?.addEventListener('pointerenter', (event) => {
-  if (event.pointerType === 'mouse' && drop.hidden) open(true, { from: more, hover: true });
+  if (event.pointerType === 'mouse' && drop.hidden) setMenu(true, { from: more, hover: true });
 });
 control.addEventListener('pointerenter', () => clearTimeout(closing));
 control.addEventListener('pointerleave', (event) => {
-  if (event.pointerType === 'mouse' && byHover) closing = setTimeout(() => open(false), 300);
+  if (event.pointerType === 'mouse' && byHover) closing = setTimeout(() => setMenu(false), 300);
 });
 /** Puts focus in the open menu: on the current Mode if it's there, else the first. Or on the last. */
 function enter({ last = false } = {}) {
@@ -82,14 +82,14 @@ for (const opener of openers) {
   opener.addEventListener('click', (event) => {
     // Clicking what hovering just opened keeps it open.
     if (byHover) byHover = false;
-    else open(drop.hidden, { from: opener });
+    else setMenu(drop.hidden, { from: opener });
     // No click count means the keyboard, or a screen reader.
     if (!drop.hidden && !event.detail) enter();
   });
   opener.addEventListener('keydown', (event) => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     event.preventDefault();
-    open(true, { from: opener });
+    setMenu(true, { from: opener });
     enter({ last: event.key === 'ArrowUp' });
   });
 }
@@ -103,7 +103,7 @@ menu.addEventListener('keydown', (event) => {
   } else if (event.key === 'Tab') {
     // Focus goes back first, so Tab carries on from the control.
     openedBy.focus();
-    open(false);
+    setMenu(false);
   }
 });
 
@@ -127,15 +127,15 @@ track.addEventListener('keydown', (event) => {
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape' || drop.hidden) return;
   if (control.contains(document.activeElement)) openedBy.focus();
-  open(false);
+  setMenu(false);
 });
 document.addEventListener('pointerdown', (event) => {
-  if (!control.contains(event.target)) open(false);
+  if (!control.contains(event.target)) setMenu(false);
 });
 drop.addEventListener('click', (event) => {
   const item = event.target.closest('[role="menuitemradio"]');
   if (!item) return;
   pick(item.dataset.value);
   (openedBy === round ? round : control.querySelector('.track input:checked')).focus();
-  open(false);
+  setMenu(false);
 });

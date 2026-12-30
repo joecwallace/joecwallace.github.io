@@ -4,9 +4,8 @@ import { join, resolve } from 'node:path';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { imageMetadata } from 'astro/assets/utils';
 import { parse } from 'yaml';
-import { CONTENT_DIR, INTRODUCTION_SENTENCE } from './site.mjs';
-
-export const PHOTO = join(CONTENT_DIR, 'prose', 'introduction', 'joe.jpg');
+import { today } from './dates.mjs';
+import { CONTENT_DIR, INTRODUCTION, INTRODUCTION_SENTENCE, mediaFolder, PHOTO, POSTS_DIR } from './site.mjs';
 
 export interface Video {
   /** The names of its files, which are in the Post's media folder. */
@@ -36,9 +35,6 @@ const stop = (file: string, problem: string): never => {
   throw new Error(`Bad content in ${file}: ${problem}`);
 };
 
-/** Where a Post's video and its other media are. */
-export const mediaFolder = (name: string) => join(CONTENT_DIR, 'prose', 'posts', name);
-
 /** YAML as written: dates stay text, so that a date like 2026-02-30 can't roll over unnoticed. */
 function readYaml(file: string, text: string): unknown {
   try {
@@ -53,8 +49,6 @@ function read(file: string): string {
   return readFileSync(resolve(file), 'utf8');
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
-
 const isDate = (value: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(value) &&
   !Number.isNaN(Date.parse(value)) &&
@@ -67,7 +61,7 @@ function textField(file: string, field: string, value: unknown): string {
 }
 
 async function checkVideo(value: unknown, name: string): Promise<Video> {
-  const post = join(CONTENT_DIR, 'prose', 'posts', `${name}.md`);
+  const post = join(POSTS_DIR, `${name}.md`);
   if (!value || typeof value !== 'object' || Array.isArray(value)) stop(post, '"video" is invalid: it has to be a set of fields');
   const fields = value as Record<string, unknown>;
   const invalid = (field: string, problem: string) => stop(post, `"video.${field}" is invalid: ${problem}`);
@@ -97,7 +91,7 @@ async function checkVideo(value: unknown, name: string): Promise<Video> {
 }
 
 async function checkPost(entry: CollectionEntry<'posts'>): Promise<Post> {
-  const file = join(CONTENT_DIR, 'prose', 'posts', `${entry.id}.md`);
+  const file = join(POSTS_DIR, `${entry.id}.md`);
   const frontMatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(read(file))?.[1] ?? '';
   const fields = (readYaml(file, frontMatter) ?? {}) as Record<string, unknown>;
   const text = (field: string) => textField(file, field, fields[field]);
@@ -124,12 +118,11 @@ function checkFeatured(posts: Post[]): Post[] {
 
 async function load() {
   const [introduction] = await getCollection('introduction');
-  const introductionFile = join(CONTENT_DIR, 'prose', 'introduction.md');
-  const text = read(introductionFile);
-  if (!text.trim()) stop(introductionFile, 'the introduction is empty');
+  const text = read(INTRODUCTION);
+  if (!text.trim()) stop(INTRODUCTION, 'the introduction is empty');
   // Line breaks don't matter, as they don't show on the page.
   if (!text.replace(/\s+/g, ' ').includes(INTRODUCTION_SENTENCE)) {
-    stop(introductionFile, `it no longer contains the sentence that describes the site: "${INTRODUCTION_SENTENCE}"`);
+    stop(INTRODUCTION, `it no longer contains the sentence that describes the site: "${INTRODUCTION_SENTENCE}"`);
   }
   if (!existsSync(resolve(PHOTO))) stop(PHOTO, 'the file is missing');
 

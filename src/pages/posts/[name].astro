@@ -15,7 +15,7 @@ const { Content } = await render(post.entry);
 ---
 
 <Base title={post.title} description={post.summary} type="article">
-  <article class="post">
+  <article class="post panel">
     <h1>{post.title}</h1>
     <time datetime={post.date}>{fullDate(post.date)}</time>
     {post.video && <VideoPlayer post={post} />}

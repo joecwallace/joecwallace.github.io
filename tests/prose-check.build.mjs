@@ -103,6 +103,12 @@ test('changed media is blocked', () => {
   expectBlocked(commit(), MEDIA, "doesn't match its recorded checksum");
 });
 
+test('media of a Piece with no Cleared copy is blocked', () => {
+  rmSync(join(repo, '.private/pieces/made-up-alpha/cleared.md'));
+  write(repo, MEDIA, PICTURE);
+  expectBlocked(commit(), MEDIA, 'its Piece has no Cleared copy');
+});
+
 for (const [what, file, data] of [
   ['text', POST, TEXT],
   ['media', MEDIA, PICTURE],

@@ -10,8 +10,8 @@ export const BASE_MODES = [
  * Makeover's menu row and edge. Tests stand in their own list with SITE_MAKEOVERS.
  */
 export const MAKEOVERS = process.env.SITE_MAKEOVERS ? JSON.parse(process.env.SITE_MAKEOVERS) : [
-      { id: 'terminal', name: 'Terminal' },
-      { id: 'desktop', name: 'Desktop' },
-      { id: 'transit', name: 'Transit' },
-      { id: 'arcade', name: 'Arcade' },
-    ];
+  { id: 'terminal', name: 'Terminal' },
+  { id: 'desktop', name: 'Desktop' },
+  { id: 'transit', name: 'Transit' },
+  { id: 'arcade', name: 'Arcade' },
+];

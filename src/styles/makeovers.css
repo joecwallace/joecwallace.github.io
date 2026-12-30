@@ -1,5 +1,6 @@
 /* The Makeovers. Each starts from the colors and font that the base look is drawn with, then changes the layout.
-   All of it is for screens: paper ignores Modes. */
+   All of it is for screens: paper ignores Modes.
+   `.panel` marks each block of a page that Desktop draws as a window and Arcade as a solid panel. */
 
 /* Menu rows and edges: each is a small sample of its Makeover, whatever the Mode is. */
 .mode [data-makeover='terminal'] { --mode-bg: #06110a; --mode-edge: #1f5c36; --mode-ink: #8df5ac; font-family: 'IBM Plex Mono', ui-monospace, monospace; }
@@ -72,7 +73,7 @@
     h1, h2, h3, .who { font-stretch: normal; font-weight: 700; letter-spacing: 0; }
     a { color: #00007b; }
 
-    .top, .intro, .lead, .featured, .writing, main:has(> .list), .post, .lost, footer {
+    .top, .panel, footer {
       background: var(--bg);
       border: 2px solid;
       border-color: #fff #404040 #404040 #fff;
@@ -91,8 +92,8 @@
     nav .cta:active { border-color: #404040 #fff #fff #404040; }
 
     /* The windows, and their title bars. */
-    .intro, .lead, .featured, .writing, main:has(> .list), .post, .lost { position: relative; padding: 46px 16px 18px; }
-    :is(.intro, .lead, .featured, .writing, main:has(> .list), .post, .lost)::before {
+    .panel { position: relative; padding: 46px 16px 18px; }
+    .panel::before {
       position: absolute;
       inset: 3px 3px auto;
       padding: 0 8px;
@@ -101,7 +102,7 @@
       font: 700 14px/30px var(--font);
       content: var(--window, 'post.txt') / '';
     }
-    :is(.intro, .lead, .featured, .writing, main:has(> .list), .post, .lost)::after {
+    .panel::after {
       position: absolute;
       top: 8px;
       right: 8px;
@@ -222,7 +223,7 @@
     nav .cta:hover { background: #fff1a8; }
 
     .top { margin-top: 4px; padding: 0 8px; border: 3px solid var(--rule); }
-    .intro, .lead, .featured, .writing, main:has(> .list), .post, .lost, footer {
+    .panel, footer {
       background: var(--panel);
       border: 3px solid var(--rule);
       padding: 16px;
@@ -242,7 +243,7 @@
 
     @media (max-width: 420px) {
       nav a { font-size: 13px; }
-      .intro, .lead, .featured, .writing, main:has(> .list), .post, .lost { padding: 12px; }
+      .panel { padding: 12px; }
     }
     @media (max-width: 360px) {
       .top { padding: 0 4px; }

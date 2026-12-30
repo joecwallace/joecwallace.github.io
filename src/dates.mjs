@@ -1,3 +1,6 @@
+/** Today as YYYY-MM-DD, in UTC. */
+export const today = () => new Date().toISOString().slice(0, 10);
+
 /** "December 29, 2026" */
 export const fullDate = (date) =>
   new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date));

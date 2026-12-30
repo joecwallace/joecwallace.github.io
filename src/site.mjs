@@ -13,6 +13,14 @@ export { EMAIL } from './email.mjs';
 /** The content folder, from the project's root. Tests and previews point it at made-up content. */
 export const CONTENT_DIR = process.env.CONTENT_DIR || 'content';
 
+/** Where each Post is, as `<name>.md`, with its media in a folder of the same name. */
+export const POSTS_DIR = `${CONTENT_DIR}/prose/posts`;
+export const mediaFolder = (name) => `${POSTS_DIR}/${name}`;
+
+/** The introduction, with its photo in the folder of the same name. */
+export const INTRODUCTION = `${CONTENT_DIR}/prose/introduction.md`;
+export const PHOTO = `${CONTENT_DIR}/prose/introduction/joe.jpg`;
+
 /**
  * PostHog's project key and host, such as `https://us.i.posthog.com`. While either is blank there are no analytics.
  * The publishing workflow sets them from the repository variables of the same names.

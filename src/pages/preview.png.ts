@@ -5,8 +5,8 @@ import { resolve } from 'node:path';
 import { create } from 'fontkitten';
 import sharp from 'sharp';
 import { decompress } from 'wawoff2';
-import { content, PHOTO } from '../content';
-import { PREVIEW, NAME } from '../site.mjs';
+import { content } from '../content';
+import { PREVIEW, NAME, PHOTO } from '../site.mjs';
 
 const FONT = 'node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2';
 const LINES = NAME.split(/ (?=Wallace|III)/);

@@ -21,9 +21,11 @@ interface Props {
   /** Said of the page when a link to it is shared. */
   description?: string;
   type?: 'website' | 'article';
+  /** The whole of `main` is one panel: see makeovers.css. */
+  panel?: boolean;
 }
 
-const { title, miniPhoto, description, type } = Astro.props;
+const { title, miniPhoto, description, type, panel } = Astro.props;
 const { writing } = await content();
 ---
 
@@ -42,7 +44,7 @@ const { writing } = await content();
   <body>
     <div class="wrap">
       <Nav postsLink={writing.length > 0} miniPhoto={miniPhoto} />
-      <main><slot /></main>
+      <main class:list={{ panel }}><slot /></main>
       <Footer />
     </div>
     <script>
